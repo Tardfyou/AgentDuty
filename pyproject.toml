@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentduty"
+version = "3.0.0"
+description = "AgentDuty: Polyglot Static Approval Duty Graph (ADG) Auditing for AI Agent Frameworks and MCP Servers"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "AgentDuty Authors"}
+]
+dependencies = []
+
+[project.scripts]
+agentduty = "agentduty.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"agentduty.baselines.pysa_models" = ["*.pysa", "taint.config"]

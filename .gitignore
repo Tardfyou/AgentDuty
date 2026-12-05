@@ -1,0 +1,20 @@
+# Bytecode & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Local data symlinks, materialized repo snapshots, and raw LLM traces
+artifacts
+benchmark/snapshots
+benchmark/snapshots/
+benchmark/work
+benchmark/work/
+results/llm_traces/
+notes_local/
+.DS_Store
