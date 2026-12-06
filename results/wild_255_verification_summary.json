@@ -25,7 +25,13 @@
     "observed_agreement_pct": 86.67,
     "cohens_kappa_inter_judge": 0.6088,
     "cohens_kappa_consensus_vs_author": 0.8839,
-    "stage2_consensus_precision_against_author_pct": 97.37
+    "stage2_consensus_precision_against_author_pct": 97.37,
+    "safety_refusals_count": 0,
+    "consensus_fp_remaining": {
+      "FP_NON_APPROVAL_CODE": 1,
+      "FP_ALREADY_GUARDED": 0,
+      "FP_DEAD_OR_MOCK": 0
+    }
   },
   "author_manual_verification_255": {
     "verified_tp_ddhs_total": 44,
