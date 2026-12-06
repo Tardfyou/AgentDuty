@@ -42,7 +42,14 @@ from ..models import (
 from .ast_indexer import APPROVAL_STORE_SEMANTIC_RE, CARRIER_IDENT_RE, SINK_FUNC_NAME_RE
 from .dataflow import compute_agentic_grounding, detect_deep_stateflow_discrepancies
 from .graph_builder import APPROVAL_ROUTE_PATH_RE, ApprovalDutyGraph
-from .ivfg_bipad import BIPADConfig, bipad_solve
+from .ivfg_bipad import (
+    ALL_KEY_DIMS,
+    AutomatonState,
+    BIPADConfig,
+    ControlPolarity,
+    LinearityState,
+    bipad_solve,
+)
 
 
 def _make_id(repo: str, seam: DutySeam, root_key: str) -> str:
@@ -330,9 +337,10 @@ def analyze_discrepancies(
     # Seam D2: Route / Container / Subclass / Twin Dominator Bypass
     # ------------------------------------------------------------------
     # D2a: Container child-dispatch bypass (e.g., Workflow checks human_review, Parallel/Steps/Loop/Condition do not)
+    has_solved_lattice = any(bool(st.q_states) for st in ivfg.states.values())
     container_dispatchers = (
         [q for q, n in adg.nodes.items() if NodeRole.CONTAINER_DISPATCH in n.roles]
-        if cfg.enable_interproc_split_join
+        if (cfg.enable_interproc_split_join and has_solved_lattice)
         else []
     )
     guarded_dispatchers: list[str] = []
@@ -409,7 +417,7 @@ def analyze_discrepancies(
 
     # D2b: Base-Class Polymorphic Dispatch Dominator Gap (e.g., BaseTool subclasses: FunctionTool checks `confirmed`,
     #      central `_caller` invokes `tool.run_async` without `apply_confirmation_gate` in ADK 2.7.0, fixed in 2.11.0!)
-    for base_qual, subs in (adg.subclasses_of.items() if cfg.enable_interproc_split_join else ()):
+    for base_qual, subs in (adg.subclasses_of.items() if (cfg.enable_interproc_split_join and has_solved_lattice) else ()):
         if len(subs) < 2:
             continue
         base_cls = idx.classes.get(base_qual)
@@ -433,7 +441,7 @@ def analyze_discrepancies(
             base_sink_qual = base_cls.methods.get(sink_m, guarded_subs[0])
             callers = [
                 src_q
-                for src_q in adg.pred.get(base_sink_qual, set()) | adg.pred.get(guarded_subs[0], set())
+                for src_q in sorted(adg.pred.get(base_sink_qual, set()) | adg.pred.get(guarded_subs[0], set()))
                 if idx.functions[src_q].class_name not in subs
                 and idx.functions[src_q].class_name != base_qual
                 and not re.match(r"^(search|query|fetch|load|save|read|write|finalize_failed|cleanup|close)$", idx.functions[src_q].name, re.I)
@@ -550,11 +558,20 @@ def analyze_discrepancies(
 
     # ------------------------------------------------------------------
     # Seam D3: Signed Implicit Control-Dependence Polarity Inversion
+    # (Driven by solved fixed-point `ivfg.states[qual]` reaching AMBIG_TRUTHY / FAIL_OPEN_EXC / Q_ERR)
     # ------------------------------------------------------------------
     for qual, f in idx.functions.items():
         if cfg.enable_sink_demand_pruning and qual not in ivfg.demand_cone:
             continue
-        if cfg.enable_signed_polarity:
+        st_q = ivfg.states.get(qual)
+        lattice_d3_active = bool(
+            st_q is not None
+            and (
+                AutomatonState.Q_ERR in st_q.q_states
+                or st_q.polarity >= ControlPolarity.DOC_OPEN
+            )
+        )
+        if cfg.enable_signed_polarity and lattice_d3_active:
             for ex in f.except_records:
                 root_k = f"fault_inversion::{qual}:{ex.line}"
                 if cfg.enable_contract_polarity_mask and f.polarity in (
@@ -619,7 +636,7 @@ def analyze_discrepancies(
                     wc.detail,
                     {"snippet": wc.snippet, "kind": wc.kind},
                 )
-            elif cfg.enable_signed_polarity and wc.kind in (
+            elif cfg.enable_signed_polarity and lattice_d3_active and wc.kind in (
                 "substring_match",
                 "unanchored_regex",
                 "incomplete_shell_separator",
@@ -707,8 +724,10 @@ def analyze_discrepancies(
     for qual, f in idx.functions.items():
         if cfg.enable_sink_demand_pruning and qual not in ivfg.demand_cone:
             continue
-        # D4a: Verdict store keyed insufficiently (name-only or missing run_lineage / args_digest)
-        for bs in (f.binding_slices if (allow_d4_slice and cfg.enable_store_affine_typestate) else ()):
+        # D4a: Verdict store keyed insufficiently (checked against solved `ivfg.states[qual].key_dims`)
+        st_d4 = ivfg.states.get(qual)
+        lattice_key_deficient = bool(st_d4 is not None and len(st_d4.key_dims) < len(ALL_KEY_DIMS))
+        for bs in (f.binding_slices if (allow_d4_slice and cfg.enable_store_affine_typestate and lattice_key_deficient) else ()):
             if cfg.enable_sink_demand_pruning and bs.is_non_sink_ephemeral:
                 continue
             only_name_keyed = (not bs.has_call_id) and any(
@@ -794,17 +813,27 @@ def analyze_discrepancies(
                 {"route_path": f.route_path, "method": f.route_method, "decorators": f.decorators},
             )
 
-    # D4d: 3-Phase Affine Approval Typestate (`Writes + Reads` with zero non-cleanup `Consumes`)
+    # D4d: 3-Phase Affine Approval Typestate (`Writes + Reads` with zero reachable non-cleanup `Consumes`)
     if allow_d4_slice and cfg.enable_store_affine_typestate:
-        for st_key, w_sites in idx.store_writes.items():
+        for st_key, w_sites in sorted(idx.store_writes.items()):
             r_sites = idx.store_reads.get(st_key, [])
-            c_sites = idx.store_consumes.get(st_key, [])
+            r_quals = {rq for rq, _ in r_sites}
+            c_sites = [
+                (cq, csp)
+                for cq, csp in idx.store_consumes.get(st_key, [])
+                if cq in r_quals
+                or len(adg.pred.get(cq, ())) > 0
+                or bool(idx.functions.get(cq) and (idx.functions[cq].is_http_route or idx.functions[cq].is_mcp_tool))
+            ]
             if w_sites and r_sites and not c_sites:
                 if re.search(r"(pending|token|nonce|request|confirm\w*|ticket|challenge)", st_key, re.I) and not re.search(
                     r"(always|allowlist|whitelist|history|log|audit)", st_key, re.I
                 ):
                     r_qual, r_span = r_sites[0]
                     w_qual, w_span = w_sites[0]
+                    st_r = ivfg.states.get(r_qual)
+                    if st_r is None or st_r.linearity != LinearityState.REPLAYABLE_PEEK:
+                        continue
                     r_fn = idx.functions.get(r_qual)
                     pol = r_fn.polarity if r_fn else ContractPolarity.MANDATORY
                     root_k = f"unconsumed_approval_token::{st_key}"

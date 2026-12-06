@@ -1,4 +1,4 @@
-"""15-Rule Static Anti-Pattern Baseline (`CLAWAUDIT` / Semgrep-style regex & local AST rules)."""
+"""10-Rule Syntactic Anti-Pattern Baseline (Semgrep-style regex rules over Python & TypeScript)."""
 
 from __future__ import annotations
 
@@ -22,13 +22,13 @@ STATIC_RULES: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 
-def run_static_rules_baseline(root: str, max_files: int = 800) -> dict[str, Any]:
+def run_static_rules_baseline(root: str, max_files: int = 1500) -> dict[str, Any]:
     hits: list[dict[str, Any]] = []
     scanned = 0
     for dp, dirs, files in os.walk(root):
         dirs[:] = [d for d in sorted(dirs) if d not in SKIP_DIRS and not d.startswith(".")]
         for fn in sorted(files):
-            if not fn.endswith((".py", ".ts", ".tsx", ".js")):
+            if not fn.endswith((".py", ".ts", ".tsx", ".js", ".mjs")):
                 continue
             if scanned >= max_files:
                 break
@@ -53,5 +53,5 @@ def run_static_rules_baseline(root: str, max_files: int = 800) -> dict[str, Any]
         "files_scanned": scanned,
         "hits_count": len(hits),
         "rules_triggered": sorted({h["rule"] for h in hits}),
-        "hits": hits[:40],
+        "hits": hits,
     }

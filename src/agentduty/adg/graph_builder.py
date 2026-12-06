@@ -207,12 +207,12 @@ def _compute_dominators(adg: ApprovalDutyGraph) -> dict[str, set[str]]:
     r_list = sorted(reachable - {SUPER_ENTRY})
     if len(r_list) > 350:
         # Restrict dominator fixpoint to backward cone of sinks + guards for linear scalability on huge monorepos
-        sinks_and_guards = set(adg.effect_sinks) | set(adg.guard_nodes)
+        sinks_and_guards = sorted(set(adg.effect_sinks) | set(adg.guard_nodes))
         cone = set(sinks_and_guards) | set(entries)
         bq: deque[str] = deque(sinks_and_guards)
         while bq:
             cur = bq.popleft()
-            for pr in adg.pred.get(cur, ()):
+            for pr in sorted(adg.pred.get(cur, ())):
                 if pr in reachable and pr not in cone:
                     cone.add(pr)
                     bq.append(pr)
@@ -337,7 +337,7 @@ def build_adg(idx: CodebaseIndex) -> ApprovalDutyGraph:
                     adg.add_edge(qual, dst, "polymorphic_base", guarded)
                     dst_cls = idx.functions[dst].class_name
                     if dst_cls:
-                        for sub_q in subclasses_of.get(dst_cls, ()):
+                        for sub_q in sorted(subclasses_of.get(dst_cls, ())):
                             sub_m = idx.classes[sub_q].methods.get(call.method)
                             if sub_m:
                                 adg.add_edge(qual, sub_m, "polymorphic_base", guarded)

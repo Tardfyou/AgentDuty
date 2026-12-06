@@ -6,7 +6,7 @@ Implements the formal methodology of AgentDuty (§3–§4):
      with illegal sink transitions projecting exhaustively onto D1, D2, D3, and D4.
   2. **Four-Component Finite Product Lattice (`ProductDutyState`)**:
        L = P(AutomatonState) x ControlPolarity x P(KeyDim)_superset x LinearityState
-     with finite height H <= 15 guaranteeing linear-time monotonic convergence.
+     with exact finite height H = 16 (6 + 4 + 4 + 2) guaranteeing linear-time monotonic convergence.
   3. **Implicit Verdict-Flow Graph (`ImplicitVerdictFlowGraph`)**:
      Extends inter-procedural call/delegation edges (`E_call`) with:
        - Signed Control-Dependence Edges (`E_cd`: +, -, exc, or_fallback, partial_token)
@@ -240,6 +240,7 @@ def build_ivfg(
                 "incomplete_shell_separator",
                 "reject_only_fallthrough_approve",
                 "callback_falsy_dict_overwrite",
+                "aborted_rail_fallback",
                 "post_rail_pre_event_fallback",
                 "timeout_fail_open_bypass",
                 "parse_error_segment_skip",
@@ -264,7 +265,7 @@ def build_ivfg(
                     if has_fail_open_exc
                     else ControlPolarity.AMBIG_TRUTHY
                 )
-            targets = list(adg.succ.get(qual, ())) or [qual]
+            targets = sorted(set(adg.succ.get(qual, ())) | {qual})
             for dst in targets:
                 ivfg.add_ivf_edge(
                     IVFGEdge(
@@ -277,14 +278,42 @@ def build_ivfg(
                 )
                 ivfg.n_signed_cd_edges += 1
 
-    # 3. Synthesize Latent Store-Channel Bridges (`E_chan`: Turn-1 write -> Turn-2 read)
+    # 3. Synthesize Latent Store-Channel Bridges (`E_chan`: Turn-1 write -> Turn-2 read & intra-store key slices)
     if config.enable_store_affine_typestate:
-        for st_key, w_sites in idx.store_writes.items():
+        for qual, f in idx.functions.items():
+            if qual in adg.nodes and f.binding_slices:
+                s_dims = ALL_KEY_DIMS
+                for bs in f.binding_slices:
+                    if config.enable_sink_demand_pruning and bs.is_non_sink_ephemeral:
+                        continue
+                    s_dims = s_dims & _slice_key_dims(bs)
+                if len(s_dims) < len(ALL_KEY_DIMS):
+                    ivfg.add_ivf_edge(
+                        IVFGEdge(
+                            src=qual,
+                            dst=qual,
+                            edge_type="store_bridge",
+                            polarity_sign=ControlPolarity.STRICT_ALLOW,
+                            channel_key_dims=s_dims,
+                            channel_linearity=LinearityState.UNREAD,
+                            label="slice_key_subtyping",
+                        )
+                    )
+                    ivfg.n_store_bridge_edges += 1
+        for st_key, w_sites in sorted(idx.store_writes.items()):
             r_sites = idx.store_reads.get(st_key, [])
-            c_sites = idx.store_consumes.get(st_key, [])
+            r_quals = {rq for rq, _ in r_sites}
+            raw_c_sites = idx.store_consumes.get(st_key, [])
+            active_c_sites = [
+                (cq, csp)
+                for cq, csp in raw_c_sites
+                if cq in r_quals
+                or len(adg.pred.get(cq, ())) > 0
+                or bool(idx.functions.get(cq) and (idx.functions[cq].is_http_route or idx.functions[cq].is_mcp_tool))
+            ]
             lin = (
                 LinearityState.AFFINE_CONSUMED
-                if c_sites
+                if active_c_sites
                 else LinearityState.REPLAYABLE_PEEK
             )
             for w_qual, _ in w_sites:
@@ -327,6 +356,12 @@ def build_ivfg(
                 for q, n in adg.nodes.items()
                 if NodeRole.STATE_STORE in n.roles or n.is_http_route
             }
+            | {
+                rq
+                for r_list in idx.store_reads.values()
+                for rq, _ in r_list
+                if rq in adg.nodes
+            }
         )
         # Include functions carrying explicit approval/policy exception handlers or weak duty records
         for qual, f in idx.functions.items():
@@ -337,18 +372,31 @@ def build_ivfg(
             ):
                 seeds.add(qual)
         cone = set(seeds)
-        q_back: deque[str] = deque(seeds)
+        q_back: deque[str] = deque(sorted(seeds))
         while q_back:
             cur = q_back.popleft()
-            for p_node in ivfg.pred_nodes.get(cur, set()) | adg.pred.get(cur, set()):
+            for p_node in sorted(ivfg.pred_nodes.get(cur, set()) | adg.pred.get(cur, set())):
                 if p_node not in cone:
                     cone.add(p_node)
                     q_back.append(p_node)
         # Also include 1-hop forward callees of seeds in active cone
-        for s_node in list(cone):
-            for c_node in adg.succ.get(s_node, ()):
+        for s_node in sorted(cone):
+            for c_node in sorted(adg.succ.get(s_node, ())):
                 cone.add(c_node)
         ivfg.demand_cone = cone
+
+    # Canonicalize outgoing edge lists per node for 100% PYTHONHASHSEED-independent worklist order
+    for src_k in list(ivfg.succ.keys()):
+        ivfg.succ[src_k].sort(
+            key=lambda e: (
+                e.dst,
+                e.edge_type,
+                int(e.polarity_sign),
+                tuple(sorted(d.value for d in e.channel_key_dims)),
+                int(e.channel_linearity),
+                e.label,
+            )
+        )
 
     return ivfg
 
@@ -363,11 +411,16 @@ def bipad_solve(
     ivfg = build_ivfg(adg, grounding, cfg)
     idx = adg.index
 
-    # Initialize abstract product states on `demand_cone`
+    # Initialize all nodes in `demand_cone` to lattice bottom, then seed entry/guard/store transitions via `join`
     worklist: deque[str] = deque()
     in_wl: set[str] = set()
 
-    for q in ivfg.demand_cone:
+    ordered_cone = sorted(ivfg.demand_cone)
+    for q in ordered_cone:
+        if q in adg.nodes:
+            ivfg.states[q] = ProductDutyState()
+
+    for q in ordered_cone:
         node = adg.nodes.get(q)
         if not node:
             continue
@@ -378,6 +431,8 @@ def bipad_solve(
         if NodeRole.GUARD_CHECK in node.roles or (f and f.verdict_attrs_checked):
             init_qs.add(AutomatonState.Q1_INTERCEPTED)
             init_qs.add(AutomatonState.Q2_VERIFIED_POS)
+        if q in ivfg.succ:
+            init_qs.add(AutomatonState.Q1_INTERCEPTED)
 
         init_pol = ControlPolarity.BOT
         if cfg.enable_contract_polarity_mask and node.polarity in (
@@ -386,24 +441,22 @@ def bipad_solve(
         ):
             init_pol = ControlPolarity.DOC_OPEN
 
-        init_dims = ALL_KEY_DIMS
-        if cfg.enable_store_affine_typestate and f and f.binding_slices:
-            init_dims = _slice_key_dims(f.binding_slices[0])
-
-        st = ProductDutyState(
+        seed_st = ProductDutyState(
             q_states=frozenset(init_qs),
             polarity=init_pol,
-            key_dims=init_dims,
+            key_dims=ALL_KEY_DIMS,
             linearity=LinearityState.UNREAD,
         )
-        ivfg.states[q] = st
-        if init_qs:
+        joined_seed = ivfg.states[q].join(seed_st)
+        if joined_seed != ivfg.states[q]:
+            ivfg.states[q] = joined_seed
             worklist.append(q)
             in_wl.add(q)
 
-    # Step 2 of BIPAD: Monotonic Worklist Fixed-Point Iteration (bounded by lattice height H <= 15)
-    max_steps = max(200, len(ivfg.demand_cone) * 16)
+    # Step 2 of BIPAD: Monotonic Worklist Fixed-Point Iteration (bounded by exact lattice height H = 16)
+    max_steps = max(200, len(ivfg.demand_cone) * 17)
     steps = 0
+    sink_nodes = set(grounding.direct_sensitive_sinks) | set(adg.effect_sinks)
     while worklist and steps < max_steps:
         steps += 1
         u = worklist.popleft()
@@ -419,20 +472,40 @@ def bipad_solve(
 
             next_qs = set(st_u.q_states)
             v_node = adg.nodes.get(v)
+            is_sink_v = v in sink_nodes
             if edge.polarity_sign == ControlPolarity.STRICT_ALLOW and edge.edge_type == "call":
                 if AutomatonState.Q0_DECLARED in next_qs:
                     next_qs.discard(AutomatonState.Q0_DECLARED)
+                    next_qs.add(AutomatonState.Q1_INTERCEPTED)
                     next_qs.add(AutomatonState.Q2_VERIFIED_POS)
             if v_node and NodeRole.GUARD_CHECK in v_node.roles:
                 next_qs.discard(AutomatonState.Q0_DECLARED)
+                next_qs.add(AutomatonState.Q1_INTERCEPTED)
                 next_qs.add(AutomatonState.Q2_VERIFIED_POS)
             if edge.edge_type == "store_bridge":
-                if AutomatonState.Q2_VERIFIED_POS in next_qs or AutomatonState.Q1_INTERCEPTED in next_qs:
+                if AutomatonState.Q2_VERIFIED_POS in next_qs:
                     next_qs.add(AutomatonState.Q3_REDEEMED)
 
             next_pol = ControlPolarity(max(int(st_u.polarity), int(edge.polarity_sign)))
             next_dims = st_u.key_dims & edge.channel_key_dims
             next_lin = LinearityState(max(int(st_u.linearity), int(edge.channel_linearity)))
+
+            # Automaton error transition into Q_ERR on polarity inversion, missing key binding,
+            # non-affine replay, or unverified Q0_DECLARED reaching a sensitive sink.
+            # Strict 5-state temporal ordering: Q2_VERIFIED_POS redeems into Q3_REDEEMED across
+            # sound outgoing edges, and Q4_COMMITTED is entered strictly at sensitive/effect sinks
+            # ONLY when Q3_REDEEMED is already present in the incoming predecessor state `st_u`!
+            if (
+                next_pol >= ControlPolarity.AMBIG_TRUTHY
+                or len(next_dims) < len(ALL_KEY_DIMS)
+                or next_lin == LinearityState.REPLAYABLE_PEEK
+                or (is_sink_v and AutomatonState.Q0_DECLARED in next_qs)
+            ):
+                next_qs.add(AutomatonState.Q_ERR)
+            elif is_sink_v and AutomatonState.Q3_REDEEMED in st_u.q_states:
+                next_qs.add(AutomatonState.Q4_COMMITTED)
+            elif AutomatonState.Q2_VERIFIED_POS in next_qs:
+                next_qs.add(AutomatonState.Q3_REDEEMED)
 
             transferred = ProductDutyState(
                 q_states=frozenset(next_qs),

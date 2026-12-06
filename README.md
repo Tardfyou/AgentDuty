@@ -14,7 +14,7 @@ Unlike data-plane prompt-injection taint analyzers (e.g., `TaintP2X`), which tra
    - **`D2` (Route / Container / Twin Dominator Bypass)**
    - **`D3` (Signed Implicit Control-Dependence Polarity Inversion)**
    - **`D4` (Scope / Lineage / Principal Misbinding & Non-Affine Replay)**
-3. **`BIPAD` Worklist Solver**: Performs backward sink-demand cone pruning (`69.5%` mean node reduction) followed by monotonic forward abstract interpretation over the finite product lattice $\mathcal{L} = \mathcal{P}(Q) \times \mathcal{L}_{\text{pol}} \times \mathcal{L}_{\text{key}} \times \mathcal{L}_{\text{lin}}$ (height $H \le 15$), plus optional Stage-2 LLM semantic verification over compact (~1.5K-token) cross-procedural witness slices.
+3. **`BIPAD` Worklist Solver**: Performs backward sink-demand cone pruning (`69.4%` mean node reduction) followed by monotonic forward abstract interpretation over the finite product lattice $\mathcal{L} = \mathcal{P}(Q) \times \mathcal{L}_{\text{pol}} \times \mathcal{L}_{\text{key}} \times \mathcal{L}_{\text{lin}}$ (exact height $H = 16$), plus optional Stage-2 LLM semantic verification over compact (~1.5K-token) cross-procedural witness slices.
 
 ---
 

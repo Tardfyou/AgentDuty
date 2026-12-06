@@ -24,7 +24,7 @@ Illegal transitions into `Q_ERR` partition host-level approval failures exhausti
 
 | Module | Responsibility |
 |---|---|
-| `ivfg_bipad.py` | `ImplicitVerdictFlowGraph` (`E_call`, `E_cd`, `E_chan`), 4-component finite product lattice (`ProductDutyState`, height $H \le 15$), `BIPAD` bi-directional worklist solver, and 5-pillar ablation switches (`BIPADConfig`). |
+| `ivfg_bipad.py` | `ImplicitVerdictFlowGraph` (`E_call`, `E_cd`, `E_chan`), 4-component finite product lattice (`ProductDutyState`, exact height $H = 16 = 6 + 4 + 4 + 2$), `BIPAD` bi-directional worklist solver, and 5-pillar ablation switches (`BIPADConfig`). |
 | `ast_indexer.py` | Python AST extraction of duty carriers, guard nodes, effect sinks, exception/regex/command polarity records, and 3-phase state-store typestate (`store_writes` / `store_reads` / `store_consumes`). |
 | `ts_indexer.py` | TypeScript/JavaScript structural indexer (`class`/`interface`/`implements`, Express/Fastify/Next/WebSocket routes, MCP manifests, subagent permission policies, and shell auto-approval parsers). |
 | `graph_builder.py` | Inter-procedural graph construction, polymorphic/container dispatch lifting, dominator-tree computation, and contract-polarity inference. |

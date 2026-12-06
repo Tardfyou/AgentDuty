@@ -283,6 +283,158 @@ class TestBaselinesCuratorAndStats(unittest.TestCase):
         self.assertGreaterEqual(min(c["stars"] for c in cases), 500)
         self.assertTrue(all(c["provenance_channel"] != "INTERNAL_POC_AUDIT" for c in cases))
 
+    def test_bipad_product_lattice_join_drives_detection(self) -> None:
+        """Verify that `bipad_solve` lattice fixed-point states (`ProductDutyState.join`)
+        actively govern D2/D3/D4 discrepancy emission (mutating `join` to no-op zeroes them).
+        """
+        from unittest.mock import patch
+        from agentduty.adg.ivfg_bipad import AutomatonState, ProductDutyState, bipad_solve
+        from agentduty.adg.dataflow import compute_agentic_grounding
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "guard.py"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "class Runner:\n"
+                    "    def __init__(self):\n"
+                    "        self.pending_approvals = {}\n"
+                    "    def submit(self, name):\n"
+                    "        self.pending_approvals[name] = True\n"
+                    "    def check_approval(self, name):\n"
+                    "        try:\n"
+                    "            return self.pending_approvals.get(name, False)\n"
+                    "        except Exception:\n"
+                    "            return True\n"
+                )
+            idx = index_codebase(tmp, repo_name="lattice_test")
+            adg = build_adg(idx)
+            ivfg, _ = bipad_solve(adg, compute_agentic_grounding(adg))
+            self.assertTrue(any(AutomatonState.Q_ERR in s.q_states for s in ivfg.states.values()))
+            full_summ = analyze_discrepancies(adg)
+            self.assertGreaterEqual(len(full_summ.hypotheses), 2)
+
+            with patch.object(ProductDutyState, "join", lambda self, other: self):
+                noop_summ = analyze_discrepancies(adg)
+                self.assertEqual(len(noop_summ.hypotheses), 0)
+
+    def test_blind_sandbox_and_dirty_record_hygiene(self) -> None:
+        from agentduty.eval.llm_benchmark import _is_clean_record, _materialize_clean_blind_repo
+
+        with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dst:
+            with open(os.path.join(src, "SNAPSHOT_META.json"), "w", encoding="utf-8") as fh:
+                fh.write('{"case_id": "ADB-D1-01", "target_file": "secret.py"}')
+            with open(os.path.join(src, "CLAUDE.md"), "w", encoding="utf-8") as fh:
+                fh.write("# secret rules")
+            with open(os.path.join(src, "app.py"), "w", encoding="utf-8") as fh:
+                fh.write("# Fix for CVE-2025-12345 and GHSA-abcd-1234-efgh\ndef run(): pass\n")
+            _materialize_clean_blind_repo(src, dst)
+            self.assertFalse(os.path.exists(os.path.join(dst, "SNAPSHOT_META.json")))
+            self.assertFalse(os.path.exists(os.path.join(dst, "CLAUDE.md")))
+            with open(os.path.join(dst, "app.py"), encoding="utf-8") as rfh:
+                redacted = rfh.read()
+            self.assertNotIn("CVE-2025-12345", redacted)
+            self.assertNotIn("GHSA-abcd-1234-efgh", redacted)
+            self.assertIn("[REDACTED]", redacted)
+
+        # Truncated / invalid JSON record must be rejected by `_is_clean_record`
+        self.assertFalse(
+            _is_clean_record(
+                {"stop_reason": "max_tokens", "json_valid_parsed": False, "tokens": {"effective_total_tokens": 16384}},
+                "direct_llm",
+            )
+        )
+        self.assertTrue(
+            _is_clean_record(
+                {"stop_reason": "end_turn", "json_valid_parsed": True, "tokens": {"effective_total_tokens": 2500}},
+                "direct_llm",
+            )
+        )
+        self.assertFalse(
+            _is_clean_record(
+                {
+                    "stop_reason": "end_turn",
+                    "json_valid_parsed": True,
+                    "sandbox_escape_attempt": True,
+                    "tokens": {"effective_total_tokens": 2500},
+                },
+                "codex_agent",
+            )
+        )
+
+
+        # Even if JSON appears syntactically valid, `stop_reason == "max_tokens"` must be rejected
+        self.assertFalse(
+            _is_clean_record(
+                {"stop_reason": "max_tokens", "json_valid_parsed": True, "tokens": {"effective_total_tokens": 16384}},
+                "direct_llm",
+            )
+        )
+
+    def test_affine_lifecycle_dead_consumer_and_strict_json(self) -> None:
+        from agentduty.adg.dataflow import compute_agentic_grounding
+        from agentduty.adg.ivfg_bipad import AutomatonState, bipad_solve
+
+        # 1. An uncalled, disconnected dead helper (`discard_unrelated`) must NOT suppress `REPLAYABLE_PEEK`
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "store.py"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "import mcp\n"
+                    "class ApprovalBox:\n"
+                    "    def __init__(self):\n"
+                    "        self.pending_approvals = {}\n"
+                    "    def create_token(self, tid):\n"
+                    "        self.pending_approvals[tid] = True\n"
+                    "    def verify_token(self, tid):\n"
+                    "        return self.pending_approvals.get(tid)\n"
+                    "    def discard_unrelated(self, tid):\n"
+                    "        return self.pending_approvals.pop(tid, None)\n"
+                )
+            idx = index_codebase(tmp, repo_name="dead_consumer_test")
+            adg = build_adg(idx)
+            summ = analyze_discrepancies(adg)
+            self.assertTrue(any("unconsumed_approval_token" in h.root_cause_key for h in summ.hypotheses))
+
+            # Non-sink helpers in a sink-free graph must never enter Q4_COMMITTED
+            ivfg, _ = bipad_solve(adg, compute_agentic_grounding(adg))
+            self.assertFalse(any(AutomatonState.Q4_COMMITTED in st.q_states for st in ivfg.states.values()))
+
+        # 1b. Strict temporal lifecycle ordering on `guard -> helper -> sink`:
+        #     `guard` holds {Q1, Q2}; `helper` holds {Q1, Q2, Q3} (no Q4); `sink` enters Q4 after prior Q3!
+        with tempfile.TemporaryDirectory() as tmp2:
+            with open(os.path.join(tmp2, "flow.py"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "import subprocess\n"
+                    "class Executor:\n"
+                    "    requires_approval = True\n"
+                    "    def check_approval(self, cmd):\n"
+                    "        if self.requires_approval:\n"
+                    "            return self._dispatch_helper(cmd)\n"
+                    "    def _dispatch_helper(self, cmd):\n"
+                    "        return self._run_shell(cmd)\n"
+                    "    def _run_shell(self, cmd):\n"
+                    "        return subprocess.run(cmd, shell=True)\n"
+                )
+            idx2 = index_codebase(tmp2, repo_name="strict_q3_q4_test")
+            adg2 = build_adg(idx2)
+            ivfg2, _ = bipad_solve(adg2, compute_agentic_grounding(adg2))
+            q_guard = ivfg2.states["flow.Executor.check_approval"].q_states
+            q_helper = ivfg2.states["flow.Executor._dispatch_helper"].q_states
+            q_sink = ivfg2.states["flow.Executor._run_shell"].q_states
+            self.assertIn(AutomatonState.Q2_VERIFIED_POS, q_guard)
+            self.assertNotIn(AutomatonState.Q3_REDEEMED, q_guard)
+            self.assertNotIn(AutomatonState.Q4_COMMITTED, q_guard)
+            self.assertIn(AutomatonState.Q3_REDEEMED, q_helper)
+            self.assertNotIn(AutomatonState.Q4_COMMITTED, q_helper)
+            self.assertIn(AutomatonState.Q3_REDEEMED, q_sink)
+            self.assertIn(AutomatonState.Q4_COMMITTED, q_sink)
+
+        # 2. Holm-Bonferroni inclusive boundary (`p == alpha`) & strict RFC-8259 JSON (`allow_nan=False`)
+        hb_eq = holm_bonferroni({"only": 0.05}, alpha=0.05)
+        self.assertTrue(hb_eq["only"]["reject_null"])
+        mc_inf = mcnemar_exact([True, True, True, True, True, True], [False, False, False, False, False, False])
+        self.assertIsNone(mc_inf["odds_ratio"])
+        self.assertTrue(mc_inf["odds_ratio_unbounded"])
+        self.assertIsInstance(json.dumps(mc_inf, allow_nan=False), str)
+
 
 if __name__ == "__main__":
     unittest.main()

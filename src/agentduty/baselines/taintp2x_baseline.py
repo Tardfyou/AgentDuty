@@ -220,8 +220,8 @@ class TaintP2XAnalyzer:
                     sink_funcs[qual] = ("SSRFSink", c.line)
 
         # §3.2 Step 1: Upward return summary (up to 2 caller hops receiving LLM output from `source_funcs`)
-        taint_holders: dict[str, str] = {s: s for s in source_funcs}
-        frontier = list(source_funcs)
+        taint_holders: dict[str, str] = {s: s for s in sorted(source_funcs)}
+        frontier = sorted(source_funcs)
         for _ in range(2):
             nxt_f: list[str] = []
             for fn_q in frontier:

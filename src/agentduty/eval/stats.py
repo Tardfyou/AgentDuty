@@ -44,8 +44,10 @@ def mcnemar_exact(outcomes_a: Sequence[bool], outcomes_b: Sequence[bool]) -> dic
         "a_only_true": b_only_a,
         "b_only_true": c_only_b,
         "discordant_pairs": n_disc,
-        "p_value_two_sided": round(p_val, 8),
-        "significant_at_0_05": p_val < 0.05,
+        "p_value_two_sided": float(p_val),
+        "odds_ratio": round(b_only_a / c_only_b, 6) if c_only_b > 0 else (None if b_only_a > 0 else 1.0),
+        "odds_ratio_unbounded": bool(c_only_b == 0 and b_only_a > 0),
+        "significant_at_0_05": p_val <= 0.05,
     }
 
 
@@ -140,14 +142,42 @@ def holm_bonferroni(p_values: dict[str, float], alpha: float = 0.05) -> dict[str
     for idx, (name, raw_p) in enumerate(ordered):
         adj_p = min(1.0, max(prev_adj, raw_p * (m - idx)))
         prev_adj = adj_p
-        if adj_p >= alpha:
+        if adj_p > alpha:
             reject_still_allowed = False
         adjusted[name] = {
-            "raw_p": round(raw_p, 8),
-            "adjusted_p": round(adj_p, 8),
+            "raw_p": float(raw_p),
+            "adjusted_p": float(adj_p),
             "reject_null": reject_still_allowed,
         }
     return adjusted
+
+
+def cluster_bootstrap_ci(
+    clusters: dict[str, list[bool]],
+    n_boot: int = 2000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Non-parametric repository-cluster bootstrap 95% CI accounting for intra-repo correlation."""
+    import random as _rnd
+
+    keys = sorted(clusters.keys())
+    if not keys:
+        return {"n_clusters": 0, "ci_95": [0.0, 0.0]}
+    rng = _rnd.Random(seed)
+    m = len(keys)
+    samples: list[float] = []
+    for _ in range(n_boot):
+        drawn = [keys[rng.randrange(m)] for _ in range(m)]
+        hits = sum(sum(1 for v in clusters[k] if v) for k in drawn)
+        tot = sum(len(clusters[k]) for k in drawn)
+        if tot > 0:
+            samples.append(hits / tot)
+    if not samples:
+        return {"n_clusters": m, "ci_95": [0.0, 0.0]}
+    samples.sort()
+    lo = samples[max(0, int(0.025 * len(samples)))]
+    hi = samples[min(len(samples) - 1, int(0.975 * len(samples)))]
+    return {"n_clusters": m, "ci_95": [round(lo, 6), round(hi, 6)]}
 
 
 def cohens_kappa(rater_a: Sequence[Any], rater_b: Sequence[Any]) -> float:
