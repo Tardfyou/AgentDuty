@@ -2,6 +2,7 @@
 
 from .corpus_curator import curate_pools
 from .ecosystem_runner import scan_repository_pool
+from .efficiency_onboarding import run_efficiency_and_onboarding_benchmark
 from .llm_benchmark import main as run_llm_benchmark_cli
 from .real_benchmark import DEFAULT_BENCHMARK_MANIFEST, run_real_benchmark_evaluation
 from .stats import (

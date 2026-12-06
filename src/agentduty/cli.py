@@ -11,6 +11,7 @@ from .adg.evidence_slicer import extract_evidence_slice
 from .eval import (
     DEFAULT_BENCHMARK_MANIFEST,
     curate_pools,
+    run_efficiency_and_onboarding_benchmark,
     run_llm_benchmark_cli,
     run_real_benchmark_evaluation,
     scan_repository_pool,
@@ -45,6 +46,11 @@ def main(argv: list[str] | None = None) -> int:
     p_eco.add_argument("--limit", type=int, default=None, help="Max repositories to scan")
     p_eco.add_argument("--workers", type=int, default=12, help="Worker processes")
     p_eco.add_argument("--out", default=None, help="Output JSON path")
+
+    p_eff = sub.add_parser("efficiency-bench", help="Run RQ4 stage-latency, memory, and framework-onboarding evaluation")
+    p_eff.add_argument("--manifest", default=DEFAULT_BENCHMARK_MANIFEST, help="Path to benchmark manifest.json")
+    p_eff.add_argument("--workers", type=int, default=12, help="Worker processes for heap measurement")
+    p_eff.add_argument("--out", default=None, help="Output JSON path")
 
     raw_argv = sys.argv[1:] if argv is None else argv
     if raw_argv and raw_argv[0] == "llm-bench":
@@ -115,6 +121,16 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res["funnel"], ensure_ascii=False, indent=2))
         print("FN Screening Audit:", json.dumps(res["false_negative_screening_audit"], ensure_ascii=False, indent=2))
         print("Seam distribution:", json.dumps(res["seam_distribution"], ensure_ascii=False))
+        return 0
+
+    if args.cmd == "efficiency-bench":
+        res = run_efficiency_and_onboarding_benchmark(
+            manifest_json=args.manifest,
+            output_json=args.out,
+            workers=args.workers,
+        )
+        print(json.dumps(res["stage_breakdown_170"], ensure_ascii=False, indent=2))
+        print(json.dumps(res["framework_onboarding_lofo"], ensure_ascii=False, indent=2))
         return 0
 
     return 1

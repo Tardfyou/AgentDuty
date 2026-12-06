@@ -62,9 +62,9 @@
     ],
     "flagged_for_manual_check": [
       {
-        "repo": "kunge2013/base-knowledge",
+        "repo": "WILD-9c2b944d",
         "secondary_hits": [
-          "coding/langchain/Chapter_10_Prebuilt_Middleware/02-human-in-the-loop.py:interrupt_on"
+          "<redacted>.py:interrupt_on"
         ]
       }
     ]
@@ -126,1488 +126,852 @@
   "top_ranked_hypotheses_sample": [
     {
       "ddh_id": "DDH-D2-0c6fd21c",
-      "repo": "bassemmonla/maf312",
+      "repo": "WILD-e96801eb",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `check_code_blocks` lacks confirmation dominator for `Orchestrator.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::agent-framework.python.packages.ag-ui.agent_framework_ag_ui._orchestrators.Orchestrator.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "agent-framework.python.check_md_code_blocks.check_code_blocks",
-      "guard_symbol": "agent-framework.python.packages.ag-ui.agent_framework_ag_ui._orchestrators.DefaultOrchestrator.run",
-      "sink_symbol": "agent-framework.python.packages.ag-ui.agent_framework_ag_ui._orchestrators.HumanInTheLoopOrchestrator.run",
-      "witness_path": [
-        "agent-framework.python.packages.ag-ui.agent_framework_ag_ui._orchestrators.HumanInTheLoopOrchestrator.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "check_code_blocks",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "agent-framework/python/check_md_code_blocks.py",
+        "file": "<redacted>.py",
         "line": 75,
         "end_line": 0
-      },
-      "rationale": "Subclass `agent-framework.python.packages.ag-ui.agent_framework_ag_ui._orchestrators.DefaultOrchestrator.run` checks confirmation locally, proving `Orchestrator` participates in confirmation gating, yet central caller `agent-framework.python.check_md_code_blocks.check_code_blocks` dispatches `.run()` without a dominating gate, leaving 1 sibling `Orchestrator` subclasses unguarded.",
-      "evidence": {
-        "base_class": "agent-framework.python.packages.ag-ui.agent_framework_ag_ui._orchestrators.Orchestrator",
-        "guarded_subclasses": [
-          "agent-framework.python.packages.ag-ui.agent_framework_ag_ui._orchestrators.DefaultOrchestrator.run"
-        ],
-        "unguarded_subclasses_count": 1,
-        "unguarded_caller": "agent-framework.python.check_md_code_blocks.check_code_blocks"
       }
     },
     {
       "ddh_id": "DDH-D4-3dd3aed3",
-      "repo": "bhpb864dp9-ux/mainaxiomloom-research",
+      "repo": "WILD-3f5bd3f2",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_confirmed` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu._confirmed",
-      "carrier_symbol": "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu._confirmed",
-      "entry_symbol": "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance",
-      "guard_symbol": "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance",
-      "sink_symbol": "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance",
-      "witness_path": [
-        "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance",
-        "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_confirmed",
+      "entry_leaf": "confirm_and_advance",
+      "guard_leaf": "confirm_and_advance",
+      "sink_leaf": "confirm_and_advance",
       "span": {
-        "file": "deepagents-main/libs/cli/deepagents_cli/widgets/ask_user.py",
+        "file": "<redacted>.py",
         "line": 139,
         "end_line": 0
-      },
-      "rationale": "`deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance` writes pending approval state into `deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu._confirmed` (deepagents-main/libs/cli/deepagents_cli/widgets/ask_user.py:135) and `deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance` reads it non-destructively (deepagents-main/libs/cli/deepagents_cli/widgets/ask_user.py:139), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu._confirmed",
-        "write_sites": [
-          "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance@deepagents-main/libs/cli/deepagents_cli/widgets/ask_user.py:135",
-          "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance@deepagents-main/libs/cli/deepagents_cli/widgets/ask_user.py:157"
-        ],
-        "read_sites": [
-          "deepagents-main.libs.cli.deepagents_cli.widgets.ask_user.AskUserMenu.confirm_and_advance@deepagents-main/libs/cli/deepagents_cli/widgets/ask_user.py:139"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D2-c73d705d",
-      "repo": "cranebeaker/coop-anything",
+      "repo": "WILD-0633246e",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `cmd_collect` lacks confirmation dominator for `Playbook.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::tools.bots.coopbots.core.Playbook.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "tools.animcheck.cli.cmd_collect",
-      "guard_symbol": "tools.bots.coopbots.playbooks.story.ConsentVotePlaybook.run",
-      "sink_symbol": "tools.bots.coopbots.playbooks.combat.FightPlaybook.run",
-      "witness_path": [
-        "tools.bots.coopbots.playbooks.combat.FightPlaybook.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "cmd_collect",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "tools/animcheck/cli.py",
+        "file": "<redacted>.py",
         "line": 120,
         "end_line": 0
-      },
-      "rationale": "Subclass `tools.bots.coopbots.playbooks.story.ConsentVotePlaybook.run` checks confirmation locally, proving `Playbook` participates in confirmation gating, yet central caller `tools.animcheck.cli.cmd_collect` dispatches `.run()` without a dominating gate, leaving 10 sibling `Playbook` subclasses unguarded.",
-      "evidence": {
-        "base_class": "tools.bots.coopbots.core.Playbook",
-        "guarded_subclasses": [
-          "tools.bots.coopbots.playbooks.story.ConsentVotePlaybook.run"
-        ],
-        "unguarded_subclasses_count": 10,
-        "unguarded_caller": "tools.animcheck.cli.cmd_collect"
       }
     },
     {
       "ddh_id": "DDH-D2-7f79455b",
-      "repo": "kiennkt05/travel-agent",
+      "repo": "WILD-a903cd77",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `run` lacks confirmation dominator for `BaseAgent.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::backend.agents.base_agent.BaseAgent.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "backend.agents.orchestrator.Orchestrator.run",
-      "guard_symbol": "backend.agents.rewriter.Rewriter.run",
-      "sink_symbol": "backend.agents.planner.Planner.run",
-      "witness_path": [
-        "backend.agents.planner.Planner.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "run",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "backend/agents/orchestrator.py",
+        "file": "<redacted>.py",
         "line": 362,
         "end_line": 0
-      },
-      "rationale": "Subclass `backend.agents.rewriter.Rewriter.run` checks confirmation locally, proving `BaseAgent` participates in confirmation gating, yet central caller `backend.agents.orchestrator.Orchestrator.run` dispatches `.run()` without a dominating gate, leaving 2 sibling `BaseAgent` subclasses unguarded.",
-      "evidence": {
-        "base_class": "backend.agents.base_agent.BaseAgent",
-        "guarded_subclasses": [
-          "backend.agents.rewriter.Rewriter.run"
-        ],
-        "unguarded_subclasses_count": 2,
-        "unguarded_caller": "backend.agents.orchestrator.Orchestrator.run"
       }
     },
     {
       "ddh_id": "DDH-D4-c48a9822",
-      "repo": "kingshukkundu/hermes-agent-standalone",
+      "repo": "WILD-4a45e970",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_slash_confirm_state` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::cli.HermesCLI._slash_confirm_state",
-      "carrier_symbol": "cli.HermesCLI._slash_confirm_state",
-      "entry_symbol": "cli.HermesCLI.run",
-      "guard_symbol": "cli.HermesCLI.run",
-      "sink_symbol": "cli.HermesCLI.run",
-      "witness_path": [
-        "cli.HermesCLI.run",
-        "cli.HermesCLI.run"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_slash_confirm_state",
+      "entry_leaf": "run",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "cli.py",
+        "file": "<redacted>.py",
         "line": 11385,
         "end_line": 0
-      },
-      "rationale": "`cli.HermesCLI.run` writes pending approval state into `cli.HermesCLI._slash_confirm_state` (cli.py:11674) and `cli.HermesCLI.run` reads it non-destructively (cli.py:11385), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "cli.HermesCLI._slash_confirm_state",
-        "write_sites": [
-          "cli.HermesCLI.run@cli.py:11674",
-          "cli.HermesCLI.run@cli.py:11681"
-        ],
-        "read_sites": [
-          "cli.HermesCLI.run@cli.py:11385",
-          "cli.HermesCLI.run@cli.py:11388",
-          "cli.HermesCLI.run@cli.py:11674"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D2-e70e0494",
-      "repo": "lamnd0910/travel-chatbot",
+      "repo": "WILD-01b06a03",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `run` lacks confirmation dominator for `BaseAgent.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::agents.base_agent.BaseAgent.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "agents.orchestrator.Orchestrator.run",
-      "guard_symbol": "agents.rewriter.Rewriter.run",
-      "sink_symbol": "agents.planner.Planner.run",
-      "witness_path": [
-        "agents.planner.Planner.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "run",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "agents/orchestrator.py",
+        "file": "<redacted>.py",
         "line": 164,
         "end_line": 0
-      },
-      "rationale": "Subclass `agents.rewriter.Rewriter.run` checks confirmation locally, proving `BaseAgent` participates in confirmation gating, yet central caller `agents.orchestrator.Orchestrator.run` dispatches `.run()` without a dominating gate, leaving 2 sibling `BaseAgent` subclasses unguarded.",
-      "evidence": {
-        "base_class": "agents.base_agent.BaseAgent",
-        "guarded_subclasses": [
-          "agents.rewriter.Rewriter.run"
-        ],
-        "unguarded_subclasses_count": 2,
-        "unguarded_caller": "agents.orchestrator.Orchestrator.run"
       }
     },
     {
       "ddh_id": "DDH-D2-6f55047e",
-      "repo": "lawyer-ray/fachuanhybridsystem",
+      "repo": "WILD-402113c2",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `handle` lacks confirmation dominator for `BaseCourtDocumentScraper.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::backend.apps.automation.services.scraper.scrapers.court_document.base_court_scraper.BaseCourtDocumentScraper.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "backend.apps.automation.management.commands.bench_http.Command.handle",
-      "guard_symbol": "backend.apps.automation.services.scraper.scrapers.court_document.gdems_scraper.GdemsCourtScraper.run",
-      "sink_symbol": "backend.apps.automation.services.scraper.scrapers.court_document.jysd_scraper.JysdCourtScraper.run",
-      "witness_path": [
-        "backend.apps.automation.services.scraper.scrapers.court_document.jysd_scraper.JysdCourtScraper.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "handle",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "backend/apps/automation/management/commands/bench_http.py",
+        "file": "<redacted>.py",
         "line": 49,
         "end_line": 0
-      },
-      "rationale": "Subclass `backend.apps.automation.services.scraper.scrapers.court_document.gdems_scraper.GdemsCourtScraper.run` checks confirmation locally, proving `BaseCourtDocumentScraper` participates in confirmation gating, yet central caller `backend.apps.automation.management.commands.bench_http.Command.handle` dispatches `.run()` without a dominating gate, leaving 3 sibling `BaseCourtDocumentScraper` subclasses unguarded.",
-      "evidence": {
-        "base_class": "backend.apps.automation.services.scraper.scrapers.court_document.base_court_scraper.BaseCourtDocumentScraper",
-        "guarded_subclasses": [
-          "backend.apps.automation.services.scraper.scrapers.court_document.gdems_scraper.GdemsCourtScraper.run"
-        ],
-        "unguarded_subclasses_count": 3,
-        "unguarded_caller": "backend.apps.automation.management.commands.bench_http.Command.handle"
       }
     },
     {
       "ddh_id": "DDH-D2-ac3a1d83",
-      "repo": "lucabonne/siri",
+      "repo": "WILD-be1c689d",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `_process_message` lacks confirmation dominator for `ToolUsingAgent.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::src.openjarvis.agents._stubs.ToolUsingAgent.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "src.openjarvis.agents.channel_agent.ChannelAgent._process_message",
-      "guard_symbol": "src.openjarvis.agents.deep_research.DeepResearchAgent.run",
-      "sink_symbol": "src.openjarvis.agents.morning_digest.MorningDigestAgent.run",
-      "witness_path": [
-        "src.openjarvis.agents.morning_digest.MorningDigestAgent.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "_process_message",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "src/openjarvis/agents/channel_agent.py",
+        "file": "<redacted>.py",
         "line": 103,
         "end_line": 0
-      },
-      "rationale": "Subclass `src.openjarvis.agents.deep_research.DeepResearchAgent.run` checks confirmation locally, proving `ToolUsingAgent` participates in confirmation gating, yet central caller `src.openjarvis.agents.channel_agent.ChannelAgent._process_message` dispatches `.run()` without a dominating gate, leaving 3 sibling `ToolUsingAgent` subclasses unguarded.",
-      "evidence": {
-        "base_class": "src.openjarvis.agents._stubs.ToolUsingAgent",
-        "guarded_subclasses": [
-          "src.openjarvis.agents.deep_research.DeepResearchAgent.run",
-          "src.openjarvis.agents.monitor_operative.MonitorOperativeAgent.run",
-          "src.openjarvis.agents.native_react.NativeReActAgent.run",
-          "src.openjarvis.agents.operative.OperativeAgent.run",
-          "src.openjarvis.agents.orchestrator.OrchestratorAgent.run"
-        ],
-        "unguarded_subclasses_count": 3,
-        "unguarded_caller": "src.openjarvis.agents.channel_agent.ChannelAgent._process_message"
       }
     },
     {
       "ddh_id": "DDH-D4-20330e97",
-      "repo": "mayssahh/osiri_mac_assistant",
+      "repo": "WILD-4d960325",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `pending_approvals[session_id]` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::ui.siri_ui.pending_approvals[session_id]",
-      "carrier_symbol": "ui.siri_ui.pending_approvals[session_id]",
-      "entry_symbol": "ui.siri_ui.chat_endpoint",
-      "guard_symbol": "ui.siri_ui.chat_endpoint",
-      "sink_symbol": "ui.siri_ui.chat_endpoint",
-      "witness_path": [
-        "ui.siri_ui.chat_endpoint",
-        "ui.siri_ui.chat_endpoint"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "pending_approvals[session_id]",
+      "entry_leaf": "chat_endpoint",
+      "guard_leaf": "chat_endpoint",
+      "sink_leaf": "chat_endpoint",
       "span": {
-        "file": "ui/siri_ui.py",
+        "file": "<redacted>.py",
         "line": 134,
         "end_line": 0
-      },
-      "rationale": "`ui.siri_ui.chat_endpoint` writes pending approval state into `ui.siri_ui.pending_approvals[session_id]` (ui/siri_ui.py:137) and `ui.siri_ui.chat_endpoint` reads it non-destructively (ui/siri_ui.py:134), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "ui.siri_ui.pending_approvals[session_id]",
-        "write_sites": [
-          "ui.siri_ui.chat_endpoint@ui/siri_ui.py:137"
-        ],
-        "read_sites": [
-          "ui.siri_ui.chat_endpoint@ui/siri_ui.py:134",
-          "ui.siri_ui.chat_endpoint@ui/siri_ui.py:136"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D4-74026712",
-      "repo": "mayssahh/osiri_mac_assistant",
+      "repo": "WILD-4d960325",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `pending_approvals` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::ui.app.pending_approvals",
-      "carrier_symbol": "ui.app.pending_approvals",
-      "entry_symbol": "ui.app.chat_endpoint",
-      "guard_symbol": "ui.app.chat_endpoint",
-      "sink_symbol": "ui.app.chat_endpoint",
-      "witness_path": [
-        "ui.app.chat_endpoint",
-        "ui.app.chat_endpoint"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "pending_approvals",
+      "entry_leaf": "chat_endpoint",
+      "guard_leaf": "chat_endpoint",
+      "sink_leaf": "chat_endpoint",
       "span": {
-        "file": "ui/app.py",
+        "file": "<redacted>.py",
         "line": 165,
         "end_line": 0
-      },
-      "rationale": "`ui.app.chat_endpoint` writes pending approval state into `ui.app.pending_approvals` (ui/app.py:197) and `ui.app.chat_endpoint` reads it non-destructively (ui/app.py:165), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "ui.app.pending_approvals",
-        "write_sites": [
-          "ui.app.chat_endpoint@ui/app.py:197"
-        ],
-        "read_sites": [
-          "ui.app.chat_endpoint@ui/app.py:165",
-          "ui.app.chat_endpoint@ui/app.py:167",
-          "ui.app.chat_endpoint@ui/app.py:168"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D4-97cebefb",
-      "repo": "mayssahh/osiri_mac_assistant",
+      "repo": "WILD-4d960325",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `pending_approvals` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::ui.siri_ui.pending_approvals",
-      "carrier_symbol": "ui.siri_ui.pending_approvals",
-      "entry_symbol": "ui.siri_ui.chat_endpoint",
-      "guard_symbol": "ui.siri_ui.chat_endpoint",
-      "sink_symbol": "ui.siri_ui.chat_endpoint",
-      "witness_path": [
-        "ui.siri_ui.chat_endpoint",
-        "ui.siri_ui.chat_endpoint"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "pending_approvals",
+      "entry_leaf": "chat_endpoint",
+      "guard_leaf": "chat_endpoint",
+      "sink_leaf": "chat_endpoint",
       "span": {
-        "file": "ui/siri_ui.py",
+        "file": "<redacted>.py",
         "line": 134,
         "end_line": 0
-      },
-      "rationale": "`ui.siri_ui.chat_endpoint` writes pending approval state into `ui.siri_ui.pending_approvals` (ui/siri_ui.py:162) and `ui.siri_ui.chat_endpoint` reads it non-destructively (ui/siri_ui.py:134), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "ui.siri_ui.pending_approvals",
-        "write_sites": [
-          "ui.siri_ui.chat_endpoint@ui/siri_ui.py:162"
-        ],
-        "read_sites": [
-          "ui.siri_ui.chat_endpoint@ui/siri_ui.py:134",
-          "ui.siri_ui.chat_endpoint@ui/siri_ui.py:136",
-          "ui.siri_ui.chat_endpoint@ui/siri_ui.py:137"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D4-f49ae2cd",
-      "repo": "mayssahh/osiri_mac_assistant",
+      "repo": "WILD-4d960325",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `pending_approvals[session_id]` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::ui.app.pending_approvals[session_id]",
-      "carrier_symbol": "ui.app.pending_approvals[session_id]",
-      "entry_symbol": "ui.app.chat_endpoint",
-      "guard_symbol": "ui.app.chat_endpoint",
-      "sink_symbol": "ui.app.chat_endpoint",
-      "witness_path": [
-        "ui.app.chat_endpoint",
-        "ui.app.chat_endpoint"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "pending_approvals[session_id]",
+      "entry_leaf": "chat_endpoint",
+      "guard_leaf": "chat_endpoint",
+      "sink_leaf": "chat_endpoint",
       "span": {
-        "file": "ui/app.py",
+        "file": "<redacted>.py",
         "line": 165,
         "end_line": 0
-      },
-      "rationale": "`ui.app.chat_endpoint` writes pending approval state into `ui.app.pending_approvals[session_id]` (ui/app.py:168) and `ui.app.chat_endpoint` reads it non-destructively (ui/app.py:165), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "ui.app.pending_approvals[session_id]",
-        "write_sites": [
-          "ui.app.chat_endpoint@ui/app.py:168"
-        ],
-        "read_sites": [
-          "ui.app.chat_endpoint@ui/app.py:165",
-          "ui.app.chat_endpoint@ui/app.py:167"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D2-ed056232",
-      "repo": "mcp-server-for-splunk",
+      "repo": "WILD-45e903b4",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `_create_tool_wrapper` lacks confirmation dominator for `BaseTool.execute` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::src.core.base.BaseTool.execute",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "src.core.loader.ToolLoader._create_tool_wrapper",
-      "guard_symbol": "src.tools.alerts.delete_alert.DeleteAlert.execute",
-      "sink_symbol": "src.tools.admin.app_management.ManageApps.execute",
-      "witness_path": [
-        "src.tools.admin.app_management.ManageApps.execute"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "_create_tool_wrapper",
+      "guard_leaf": "execute",
+      "sink_leaf": "execute",
       "span": {
-        "file": "src/core/loader.py",
+        "file": "<redacted>.py",
         "line": 98,
         "end_line": 0
-      },
-      "rationale": "Subclass `src.tools.alerts.delete_alert.DeleteAlert.execute` checks confirmation locally, proving `BaseTool` participates in confirmation gating, yet central caller `src.core.loader.ToolLoader._create_tool_wrapper` dispatches `.execute()` without a dominating gate, leaving 36 sibling `BaseTool` subclasses unguarded.",
-      "evidence": {
-        "base_class": "src.core.base.BaseTool",
-        "guarded_subclasses": [
-          "src.tools.alerts.delete_alert.DeleteAlert.execute",
-          "src.tools.search.job_search.JobSearch.execute",
-          "src.tools.search.saved_search_tools.DeleteSavedSearch.execute"
-        ],
-        "unguarded_subclasses_count": 36,
-        "unguarded_caller": "src.core.loader.ToolLoader._create_tool_wrapper"
       }
     },
     {
       "ddh_id": "DDH-D2-f64be897",
-      "repo": "mcp-server-for-splunk",
+      "repo": "WILD-45e903b4",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `_create_tool_wrapper` lacks confirmation dominator for `AlertContextMixin.execute` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::src.tools.alerts.alert_tool_context.AlertContextMixin.execute",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "src.core.loader.ToolLoader._create_tool_wrapper",
-      "guard_symbol": "src.tools.alerts.delete_alert.DeleteAlert.execute",
-      "sink_symbol": "src.tools.alerts.create_alert.CreateAlert.execute",
-      "witness_path": [
-        "src.tools.alerts.create_alert.CreateAlert.execute"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "_create_tool_wrapper",
+      "guard_leaf": "execute",
+      "sink_leaf": "execute",
       "span": {
-        "file": "src/core/loader.py",
+        "file": "<redacted>.py",
         "line": 98,
         "end_line": 0
-      },
-      "rationale": "Subclass `src.tools.alerts.delete_alert.DeleteAlert.execute` checks confirmation locally, proving `AlertContextMixin` participates in confirmation gating, yet central caller `src.core.loader.ToolLoader._create_tool_wrapper` dispatches `.execute()` without a dominating gate, leaving 3 sibling `AlertContextMixin` subclasses unguarded.",
-      "evidence": {
-        "base_class": "src.tools.alerts.alert_tool_context.AlertContextMixin",
-        "guarded_subclasses": [
-          "src.tools.alerts.delete_alert.DeleteAlert.execute"
-        ],
-        "unguarded_subclasses_count": 3,
-        "unguarded_caller": "src.core.loader.ToolLoader._create_tool_wrapper"
       }
     },
     {
       "ddh_id": "DDH-D2-3f6bb5d9",
-      "repo": "nithin-adithya/friday",
+      "repo": "WILD-27db58ec",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `_process_message` lacks confirmation dominator for `ToolUsingAgent.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::src.friday.agents._stubs.ToolUsingAgent.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "src.friday.agents.channel_agent.ChannelAgent._process_message",
-      "guard_symbol": "src.friday.agents.deep_research.DeepResearchAgent.run",
-      "sink_symbol": "src.friday.agents.morning_digest.MorningDigestAgent.run",
-      "witness_path": [
-        "src.friday.agents.morning_digest.MorningDigestAgent.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "_process_message",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "src/friday/agents/channel_agent.py",
+        "file": "<redacted>.py",
         "line": 103,
         "end_line": 0
-      },
-      "rationale": "Subclass `src.friday.agents.deep_research.DeepResearchAgent.run` checks confirmation locally, proving `ToolUsingAgent` participates in confirmation gating, yet central caller `src.friday.agents.channel_agent.ChannelAgent._process_message` dispatches `.run()` without a dominating gate, leaving 3 sibling `ToolUsingAgent` subclasses unguarded.",
-      "evidence": {
-        "base_class": "src.friday.agents._stubs.ToolUsingAgent",
-        "guarded_subclasses": [
-          "src.friday.agents.deep_research.DeepResearchAgent.run",
-          "src.friday.agents.monitor_operative.MonitorOperativeAgent.run",
-          "src.friday.agents.native_react.NativeReActAgent.run",
-          "src.friday.agents.operative.OperativeAgent.run",
-          "src.friday.agents.orchestrator.OrchestratorAgent.run"
-        ],
-        "unguarded_subclasses_count": 3,
-        "unguarded_caller": "src.friday.agents.channel_agent.ChannelAgent._process_message"
       }
     },
     {
       "ddh_id": "DDH-D2-43e12d5f",
-      "repo": "pacepace/3tears",
+      "repo": "WILD-66a2d2ff",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `ensure_platform_builtin_tool_user_role` lacks confirmation dominator for `TearsTool.execute` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::packages.agent.tools.src.threetears.agent.tools.base_tool.TearsTool.execute",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "packages.agent.acl.src.threetears.agent.acl.builtin_roles.ensure_platform_builtin_tool_user_role",
-      "guard_symbol": "packages.agent.workspace.src.threetears.agent.workspace.tools.doc_get.DocGetTool.execute",
-      "sink_symbol": "packages.agent.tools.src.threetears.agent.tools.builtin.analyze_media.AnalyzeMediaTool.execute",
-      "witness_path": [
-        "packages.agent.tools.src.threetears.agent.tools.builtin.analyze_media.AnalyzeMediaTool.execute"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "ensure_platform_builtin_tool_user_role",
+      "guard_leaf": "execute",
+      "sink_leaf": "execute",
       "span": {
-        "file": "packages/agent/acl/src/threetears/agent/acl/builtin_roles.py",
+        "file": "<redacted>.py",
         "line": 108,
         "end_line": 0
-      },
-      "rationale": "Subclass `packages.agent.workspace.src.threetears.agent.workspace.tools.doc_get.DocGetTool.execute` checks confirmation locally, proving `TearsTool` participates in confirmation gating, yet central caller `packages.agent.acl.src.threetears.agent.acl.builtin_roles.ensure_platform_builtin_tool_user_role` dispatches `.execute()` without a dominating gate, leaving 14 sibling `TearsTool` subclasses unguarded.",
-      "evidence": {
-        "base_class": "packages.agent.tools.src.threetears.agent.tools.base_tool.TearsTool",
-        "guarded_subclasses": [
-          "packages.agent.workspace.src.threetears.agent.workspace.tools.doc_get.DocGetTool.execute",
-          "packages.agent.workspace.src.threetears.agent.workspace.tools.doc_merge.DocMergeTool.execute",
-          "packages.agent.workspace.src.threetears.agent.workspace.tools.doc_set.DocSetTool.execute",
-          "packages.agent.workspace.src.threetears.agent.workspace.tools.fs_edit.FsEditTool.execute",
-          "packages.agent.workspace.src.threetears.agent.workspace.tools.fs_list.FsListTool.execute"
-        ],
-        "unguarded_subclasses_count": 14,
-        "unguarded_caller": "packages.agent.acl.src.threetears.agent.acl.builtin_roles.ensure_platform_builtin_tool_user_role"
       }
     },
     {
       "ddh_id": "DDH-D2-9f08fe80",
-      "repo": "sabadia/blocks-agents",
+      "repo": "WILD-ffc20f18",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `execute` lacks confirmation dominator for `BasePipelineStep.execute` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::server.app.services.pipeline.base_pipeline.BasePipelineStep.execute",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "server.agent.services.ai.code_executor.code_execution_tool.CodeExecutorToolWrapper.execute",
-      "guard_symbol": "server.app.services.pipeline.steps.tool_resolution_step.ToolResolutionStep.execute",
-      "sink_symbol": "server.app.services.pipeline.steps.bootstrapper_step.BootstrapperStep.execute",
-      "witness_path": [
-        "server.app.services.pipeline.steps.bootstrapper_step.BootstrapperStep.execute"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "execute",
+      "guard_leaf": "execute",
+      "sink_leaf": "execute",
       "span": {
-        "file": "server/agent/services/ai/code_executor/code_execution_tool.py",
+        "file": "<redacted>.py",
         "line": 72,
         "end_line": 0
-      },
-      "rationale": "Subclass `server.app.services.pipeline.steps.tool_resolution_step.ToolResolutionStep.execute` checks confirmation locally, proving `BasePipelineStep` participates in confirmation gating, yet central caller `server.agent.services.ai.code_executor.code_execution_tool.CodeExecutorToolWrapper.execute` dispatches `.execute()` without a dominating gate, leaving 20 sibling `BasePipelineStep` subclasses unguarded.",
-      "evidence": {
-        "base_class": "server.app.services.pipeline.base_pipeline.BasePipelineStep",
-        "guarded_subclasses": [
-          "server.app.services.pipeline.steps.tool_resolution_step.ToolResolutionStep.execute"
-        ],
-        "unguarded_subclasses_count": 20,
-        "unguarded_caller": "server.agent.services.ai.code_executor.code_execution_tool.CodeExecutorToolWrapper.execute"
       }
     },
     {
       "ddh_id": "DDH-D2-b617cf81",
-      "repo": "sambit824/agent-framework_old",
+      "repo": "WILD-07574bff",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `check_code_blocks` lacks confirmation dominator for `Orchestrator.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::python.packages.ag-ui.agent_framework_ag_ui._orchestrators.Orchestrator.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "python.check_md_code_blocks.check_code_blocks",
-      "guard_symbol": "python.packages.ag-ui.agent_framework_ag_ui._orchestrators.DefaultOrchestrator.run",
-      "sink_symbol": "python.packages.ag-ui.agent_framework_ag_ui._orchestrators.HumanInTheLoopOrchestrator.run",
-      "witness_path": [
-        "python.packages.ag-ui.agent_framework_ag_ui._orchestrators.HumanInTheLoopOrchestrator.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "check_code_blocks",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "python/check_md_code_blocks.py",
+        "file": "<redacted>.py",
         "line": 75,
         "end_line": 0
-      },
-      "rationale": "Subclass `python.packages.ag-ui.agent_framework_ag_ui._orchestrators.DefaultOrchestrator.run` checks confirmation locally, proving `Orchestrator` participates in confirmation gating, yet central caller `python.check_md_code_blocks.check_code_blocks` dispatches `.run()` without a dominating gate, leaving 1 sibling `Orchestrator` subclasses unguarded.",
-      "evidence": {
-        "base_class": "python.packages.ag-ui.agent_framework_ag_ui._orchestrators.Orchestrator",
-        "guarded_subclasses": [
-          "python.packages.ag-ui.agent_framework_ag_ui._orchestrators.DefaultOrchestrator.run"
-        ],
-        "unguarded_subclasses_count": 1,
-        "unguarded_caller": "python.check_md_code_blocks.check_code_blocks"
       }
     },
     {
       "ddh_id": "DDH-D4-6707331f",
-      "repo": "siddharth-khattar/holmes",
+      "repo": "WILD-11ebede6",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_batch_confirmation_requests` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::backend.app.services.confirmation._batch_confirmation_requests",
-      "carrier_symbol": "backend.app.services.confirmation._batch_confirmation_requests",
-      "entry_symbol": "backend.app.services.confirmation.resolve_batch_confirmation",
-      "guard_symbol": "backend.app.services.confirmation.resolve_batch_confirmation",
-      "sink_symbol": "backend.app.services.confirmation.request_batch_confirmation",
-      "witness_path": [
-        "backend.app.services.confirmation.request_batch_confirmation",
-        "backend.app.services.confirmation.resolve_batch_confirmation"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_batch_confirmation_requests",
+      "entry_leaf": "resolve_batch_confirmation",
+      "guard_leaf": "resolve_batch_confirmation",
+      "sink_leaf": "request_batch_confirmation",
       "span": {
-        "file": "backend/app/services/confirmation.py",
+        "file": "<redacted>.py",
         "line": 424,
         "end_line": 0
-      },
-      "rationale": "`backend.app.services.confirmation.request_batch_confirmation` writes pending approval state into `backend.app.services.confirmation._batch_confirmation_requests` (backend/app/services/confirmation.py:336) and `backend.app.services.confirmation.resolve_batch_confirmation` reads it non-destructively (backend/app/services/confirmation.py:424), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "backend.app.services.confirmation._batch_confirmation_requests",
-        "write_sites": [
-          "backend.app.services.confirmation.request_batch_confirmation@backend/app/services/confirmation.py:336"
-        ],
-        "read_sites": [
-          "backend.app.services.confirmation.resolve_batch_confirmation@backend/app/services/confirmation.py:424"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D4-c51ecf6e",
-      "repo": "siddharth-khattar/holmes",
+      "repo": "WILD-11ebede6",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_confirmation_requests` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::backend.app.services.confirmation._confirmation_requests",
-      "carrier_symbol": "backend.app.services.confirmation._confirmation_requests",
-      "entry_symbol": "backend.app.services.confirmation.resolve_confirmation",
-      "guard_symbol": "backend.app.services.confirmation.resolve_confirmation",
-      "sink_symbol": "backend.app.services.confirmation.request_confirmation",
-      "witness_path": [
-        "backend.app.services.confirmation.request_confirmation",
-        "backend.app.services.confirmation.resolve_confirmation"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_confirmation_requests",
+      "entry_leaf": "resolve_confirmation",
+      "guard_leaf": "resolve_confirmation",
+      "sink_leaf": "request_confirmation",
       "span": {
-        "file": "backend/app/services/confirmation.py",
+        "file": "<redacted>.py",
         "line": 276,
         "end_line": 0
-      },
-      "rationale": "`backend.app.services.confirmation.request_confirmation` writes pending approval state into `backend.app.services.confirmation._confirmation_requests` (backend/app/services/confirmation.py:176) and `backend.app.services.confirmation.resolve_confirmation` reads it non-destructively (backend/app/services/confirmation.py:276), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "backend.app.services.confirmation._confirmation_requests",
-        "write_sites": [
-          "backend.app.services.confirmation.request_confirmation@backend/app/services/confirmation.py:176"
-        ],
-        "read_sites": [
-          "backend.app.services.confirmation.resolve_confirmation@backend/app/services/confirmation.py:276"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D4-e0fcc1d6",
-      "repo": "subhxroy/agentic-os",
+      "repo": "WILD-a6216574",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_slash_confirm_state` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::agentic-os.cli.HermesCLI._slash_confirm_state",
-      "carrier_symbol": "agentic-os.cli.HermesCLI._slash_confirm_state",
-      "entry_symbol": "agentic-os.cli.HermesCLI.run",
-      "guard_symbol": "agentic-os.cli.HermesCLI.run",
-      "sink_symbol": "agentic-os.cli.HermesCLI.run",
-      "witness_path": [
-        "agentic-os.cli.HermesCLI.run",
-        "agentic-os.cli.HermesCLI.run"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_slash_confirm_state",
+      "entry_leaf": "run",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "agentic-os/cli.py",
+        "file": "<redacted>.py",
         "line": 13233,
         "end_line": 0
-      },
-      "rationale": "`agentic-os.cli.HermesCLI.run` writes pending approval state into `agentic-os.cli.HermesCLI._slash_confirm_state` (agentic-os/cli.py:13531) and `agentic-os.cli.HermesCLI.run` reads it non-destructively (agentic-os/cli.py:13233), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "agentic-os.cli.HermesCLI._slash_confirm_state",
-        "write_sites": [
-          "agentic-os.cli.HermesCLI.run@agentic-os/cli.py:13531",
-          "agentic-os.cli.HermesCLI.run@agentic-os/cli.py:13538"
-        ],
-        "read_sites": [
-          "agentic-os.cli.HermesCLI.run@agentic-os/cli.py:13233",
-          "agentic-os.cli.HermesCLI.run@agentic-os/cli.py:13236",
-          "agentic-os.cli.HermesCLI.run@agentic-os/cli.py:13531"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D2-75074b70",
-      "repo": "subtract0/agencyos",
+      "repo": "WILD-1772d797",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `execute` lacks confirmation dominator for `LifeTool.execute` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::tools.life.base.LifeTool.execute",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "tools.esper31_trm_executor.Esper31TRMExecutor.execute",
-      "guard_symbol": "tools.life.calendar_tool.CalendarTool.execute",
-      "sink_symbol": "tools.life.browser_tool.BrowserTool.execute",
-      "witness_path": [
-        "tools.life.browser_tool.BrowserTool.execute"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "execute",
+      "guard_leaf": "execute",
+      "sink_leaf": "execute",
       "span": {
-        "file": "tools/esper31_trm_executor.py",
+        "file": "<redacted>.py",
         "line": 62,
         "end_line": 0
-      },
-      "rationale": "Subclass `tools.life.calendar_tool.CalendarTool.execute` checks confirmation locally, proving `LifeTool` participates in confirmation gating, yet central caller `tools.esper31_trm_executor.Esper31TRMExecutor.execute` dispatches `.execute()` without a dominating gate, leaving 3 sibling `LifeTool` subclasses unguarded.",
-      "evidence": {
-        "base_class": "tools.life.base.LifeTool",
-        "guarded_subclasses": [
-          "tools.life.calendar_tool.CalendarTool.execute",
-          "tools.life.email_tool.EmailTool.execute"
-        ],
-        "unguarded_subclasses_count": 3,
-        "unguarded_caller": "tools.esper31_trm_executor.Esper31TRMExecutor.execute"
       }
     },
     {
       "ddh_id": "DDH-D2-164ccdbf",
-      "repo": "talkops-ai/aws-orchestrator-agent",
+      "repo": "WILD-55df1232",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `_run_sandbox_setup` lacks confirmation dominator for `BaseCommandHandler.execute` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::src.opscloud.commands._base.BaseCommandHandler.execute",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "src.opscloud.backend.sandbox_factory._run_sandbox_setup",
-      "guard_symbol": "src.opscloud.commands.core.permissions.PermissionsHandler.execute",
-      "sink_symbol": "src.opscloud.commands.core.auth.LoginHandler.execute",
-      "witness_path": [
-        "src.opscloud.commands.core.auth.LoginHandler.execute"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "_run_sandbox_setup",
+      "guard_leaf": "execute",
+      "sink_leaf": "execute",
       "span": {
-        "file": "src/opscloud/backend/sandbox_factory.py",
+        "file": "<redacted>.py",
         "line": 146,
         "end_line": 0
-      },
-      "rationale": "Subclass `src.opscloud.commands.core.permissions.PermissionsHandler.execute` checks confirmation locally, proving `BaseCommandHandler` participates in confirmation gating, yet central caller `src.opscloud.backend.sandbox_factory._run_sandbox_setup` dispatches `.execute()` without a dominating gate, leaving 41 sibling `BaseCommandHandler` subclasses unguarded.",
-      "evidence": {
-        "base_class": "src.opscloud.commands._base.BaseCommandHandler",
-        "guarded_subclasses": [
-          "src.opscloud.commands.core.permissions.PermissionsHandler.execute",
-          "src.opscloud.commands.power.goal.GoalHandler.execute",
-          "src.opscloud.commands.power.rubric.RubricHandler.execute"
-        ],
-        "unguarded_subclasses_count": 41,
-        "unguarded_caller": "src.opscloud.backend.sandbox_factory._run_sandbox_setup"
       }
     },
     {
       "ddh_id": "DDH-D4-0aea10f1",
-      "repo": "talkops-ai/aws-orchestrator-agent",
+      "repo": "WILD-55df1232",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_confirmed` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::src.opscloud.ui.widgets.ask_user.AskUserMenu._confirmed",
-      "carrier_symbol": "src.opscloud.ui.widgets.ask_user.AskUserMenu._confirmed",
-      "entry_symbol": "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance",
-      "guard_symbol": "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance",
-      "sink_symbol": "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance",
-      "witness_path": [
-        "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance",
-        "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_confirmed",
+      "entry_leaf": "confirm_and_advance",
+      "guard_leaf": "confirm_and_advance",
+      "sink_leaf": "confirm_and_advance",
       "span": {
-        "file": "src/opscloud/ui/widgets/ask_user.py",
+        "file": "<redacted>.py",
         "line": 292,
         "end_line": 0
-      },
-      "rationale": "`src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance` writes pending approval state into `src.opscloud.ui.widgets.ask_user.AskUserMenu._confirmed` (src/opscloud/ui/widgets/ask_user.py:288) and `src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance` reads it non-destructively (src/opscloud/ui/widgets/ask_user.py:292), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "src.opscloud.ui.widgets.ask_user.AskUserMenu._confirmed",
-        "write_sites": [
-          "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance@src/opscloud/ui/widgets/ask_user.py:288",
-          "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance@src/opscloud/ui/widgets/ask_user.py:310"
-        ],
-        "read_sites": [
-          "src.opscloud.ui.widgets.ask_user.AskUserMenu.confirm_and_advance@src/opscloud/ui/widgets/ask_user.py:292"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D4-b1feacfc",
-      "repo": "tamimlabs/nexusmind-ai",
+      "repo": "WILD-06551644",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_pending_approvals` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::agent.core.executor._pending_approvals",
-      "carrier_symbol": "agent.core.executor._pending_approvals",
-      "entry_symbol": "agent.core.executor.resolve_approval",
-      "guard_symbol": "agent.core.executor.resolve_approval",
-      "sink_symbol": "agent.core.executor.request_approval",
-      "witness_path": [
-        "agent.core.executor.request_approval",
-        "agent.core.executor.resolve_approval"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_pending_approvals",
+      "entry_leaf": "resolve_approval",
+      "guard_leaf": "resolve_approval",
+      "sink_leaf": "request_approval",
       "span": {
-        "file": "agent/core/executor.py",
+        "file": "<redacted>.py",
         "line": 442,
         "end_line": 0
-      },
-      "rationale": "`agent.core.executor.request_approval` writes pending approval state into `agent.core.executor._pending_approvals` (agent/core/executor.py:363) and `agent.core.executor.resolve_approval` reads it non-destructively (agent/core/executor.py:442), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "agent.core.executor._pending_approvals",
-        "write_sites": [
-          "agent.core.executor.request_approval@agent/core/executor.py:363"
-        ],
-        "read_sites": [
-          "agent.core.executor.resolve_approval@agent/core/executor.py:442",
-          "agent.core.executor.wait_for_approval@agent/core/executor.py:453"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D2-68247fcc",
-      "repo": "xinghan/systemedu",
+      "repo": "WILD-9c683d83",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `_render_to_media` lacks confirmation dominator for `Gate.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::packages.core.src.systemedu.core.course_factory_v3.gates.base.Gate.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "packages.core.src.systemedu.core.agents.builtin.manim_gen_agent.ManimGenAgent._render_to_media",
-      "guard_symbol": "packages.core.src.systemedu.core.course_factory_v3.gates.g_c_science.ScienceGate.run",
-      "sink_symbol": "packages.core.src.systemedu.core.course_factory_v3.gates.g_a_code_review.CodeReviewGate.run",
-      "witness_path": [
-        "packages.core.src.systemedu.core.course_factory_v3.gates.g_a_code_review.CodeReviewGate.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "_render_to_media",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "packages/core/src/systemedu/core/agents/builtin/manim_gen_agent.py",
+        "file": "<redacted>.py",
         "line": 150,
         "end_line": 0
-      },
-      "rationale": "Subclass `packages.core.src.systemedu.core.course_factory_v3.gates.g_c_science.ScienceGate.run` checks confirmation locally, proving `Gate` participates in confirmation gating, yet central caller `packages.core.src.systemedu.core.agents.builtin.manim_gen_agent.ManimGenAgent._render_to_media` dispatches `.run()` without a dominating gate, leaving 2 sibling `Gate` subclasses unguarded.",
-      "evidence": {
-        "base_class": "packages.core.src.systemedu.core.course_factory_v3.gates.base.Gate",
-        "guarded_subclasses": [
-          "packages.core.src.systemedu.core.course_factory_v3.gates.g_c_science.ScienceGate.run",
-          "packages.core.src.systemedu.core.course_factory_v3.gates.g_d_theory_grader.TheoryGraderGate.run",
-          "packages.core.src.systemedu.core.course_factory_v3.gates.g_e_game_aesthetic.GameAestheticGate.run",
-          "packages.core.src.systemedu.core.course_factory_v3.gates.g_f_text_overlap.TextOverlapGate.run"
-        ],
-        "unguarded_subclasses_count": 2,
-        "unguarded_caller": "packages.core.src.systemedu.core.agents.builtin.manim_gen_agent.ManimGenAgent._render_to_media"
       }
     },
     {
       "ddh_id": "DDH-D2-83e8b749",
-      "repo": "xorbitsai/xagent",
+      "repo": "WILD-49d55917",
       "seam": "D2_ROUTE_DOMINATOR_BYPASS",
-      "title": "Central dispatcher `start` lacks confirmation dominator for `AgentPattern.run` subclasses",
       "confidence": 0.93,
       "polarity": "MANDATORY",
-      "root_cause_key": "polymorphic_dispatch_gap::src.xagent.core.agent.pattern.base.AgentPattern.run",
-      "carrier_symbol": "ToolConfirmation.confirmed",
-      "entry_symbol": "src.xagent.core.agent.registry.ExecutionRegistry.start",
-      "guard_symbol": "src.xagent.core.agent.pattern.react.react.ReActPattern.run",
-      "sink_symbol": "src.xagent.core.agent.pattern.auto.auto.AutoPattern.run",
-      "witness_path": [
-        "src.xagent.core.agent.pattern.auto.auto.AutoPattern.run"
-      ],
+      "root_cause_kind": "polymorphic_dispatch_gap",
+      "carrier_symbol": "confirmed",
+      "entry_leaf": "start",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "src/xagent/core/agent/registry.py",
+        "file": "<redacted>.py",
         "line": 123,
         "end_line": 0
-      },
-      "rationale": "Subclass `src.xagent.core.agent.pattern.react.react.ReActPattern.run` checks confirmation locally, proving `AgentPattern` participates in confirmation gating, yet central caller `src.xagent.core.agent.registry.ExecutionRegistry.start` dispatches `.run()` without a dominating gate, leaving 2 sibling `AgentPattern` subclasses unguarded.",
-      "evidence": {
-        "base_class": "src.xagent.core.agent.pattern.base.AgentPattern",
-        "guarded_subclasses": [
-          "src.xagent.core.agent.pattern.react.react.ReActPattern.run"
-        ],
-        "unguarded_subclasses_count": 2,
-        "unguarded_caller": "src.xagent.core.agent.registry.ExecutionRegistry.start"
       }
     },
     {
       "ddh_id": "DDH-D4-4ddc32ac",
-      "repo": "zeus-center/zeus",
+      "repo": "WILD-2037604b",
       "seam": "D4_SCOPE_LINEAGE_MISBINDING",
-      "title": "Approval store `_slash_confirm_state` is read without single-use consumption (`.pop()`/`del`), enabling replay",
       "confidence": 0.93,
       "polarity": "UNKNOWN",
-      "root_cause_key": "unconsumed_approval_token::agents.hermes.cli.HermesCLI._slash_confirm_state",
-      "carrier_symbol": "agents.hermes.cli.HermesCLI._slash_confirm_state",
-      "entry_symbol": "agents.hermes.cli.HermesCLI.run",
-      "guard_symbol": "agents.hermes.cli.HermesCLI.run",
-      "sink_symbol": "agents.hermes.cli.HermesCLI.run",
-      "witness_path": [
-        "agents.hermes.cli.HermesCLI.run",
-        "agents.hermes.cli.HermesCLI.run"
-      ],
+      "root_cause_kind": "unconsumed_approval_token",
+      "carrier_symbol": "_slash_confirm_state",
+      "entry_leaf": "run",
+      "guard_leaf": "run",
+      "sink_leaf": "run",
       "span": {
-        "file": "agents/hermes/cli.py",
+        "file": "<redacted>.py",
         "line": 13317,
         "end_line": 0
-      },
-      "rationale": "`agents.hermes.cli.HermesCLI.run` writes pending approval state into `agents.hermes.cli.HermesCLI._slash_confirm_state` (agents/hermes/cli.py:13612) and `agents.hermes.cli.HermesCLI.run` reads it non-destructively (agents/hermes/cli.py:13317), with zero execution-path `.pop()`/`del` consumption across the module.",
-      "evidence": {
-        "store_key": "agents.hermes.cli.HermesCLI._slash_confirm_state",
-        "write_sites": [
-          "agents.hermes.cli.HermesCLI.run@agents/hermes/cli.py:13612",
-          "agents.hermes.cli.HermesCLI.run@agents/hermes/cli.py:13619"
-        ],
-        "read_sites": [
-          "agents.hermes.cli.HermesCLI.run@agents/hermes/cli.py:13317",
-          "agents.hermes.cli.HermesCLI.run@agents/hermes/cli.py:13320",
-          "agents.hermes.cli.HermesCLI.run@agents/hermes/cli.py:13612"
-        ],
-        "consume_sites": []
       }
     },
     {
       "ddh_id": "DDH-D3-4584f13e",
-      "repo": "agentveil-mcp-proxy",
+      "repo": "WILD-8ec9ac86",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `_retire_pending_approvals_after_downstream_death` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::agentveil_mcp_proxy.passthrough.McpPassthrough._retire_pending_approvals_after_downstream_death:1904",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "agentveil_mcp_proxy.passthrough.McpPassthrough._retire_pending_approvals_after_downstream_death",
-      "guard_symbol": "agentveil_mcp_proxy.passthrough.McpPassthrough._retire_pending_approvals_after_downstream_death",
-      "sink_symbol": "agentveil_mcp_proxy.passthrough.McpPassthrough._retire_pending_approvals_after_downstream_death",
-      "witness_path": [
-        "agentveil_mcp_proxy.passthrough.McpPassthrough._retire_pending_approvals_after_downstream_death"
-      ],
+      "entry_leaf": "_retire_pending_approvals_after_downstream_death",
+      "guard_leaf": "_retire_pending_approvals_after_downstream_death",
+      "sink_leaf": "_retire_pending_approvals_after_downstream_death",
       "span": {
-        "file": "agentveil_mcp_proxy/passthrough.py",
+        "file": "<redacted>.py",
         "line": 1904,
         "end_line": 0
-      },
-      "rationale": "Guard function `agentveil_mcp_proxy.passthrough.McpPassthrough._retire_pending_approvals_after_downstream_death` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-55ec629c",
-      "repo": "agentveil-mcp-proxy",
+      "repo": "WILD-8ec9ac86",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `terminate_managed_approval_center_pid` (`except ProcessLookupError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid:2694",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "terminate_managed_approval_center_pid",
-      "entry_symbol": "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid",
-      "guard_symbol": "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid",
-      "sink_symbol": "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid",
-      "witness_path": [
-        "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid"
-      ],
+      "entry_leaf": "terminate_managed_approval_center_pid",
+      "guard_leaf": "terminate_managed_approval_center_pid",
+      "sink_leaf": "terminate_managed_approval_center_pid",
       "span": {
-        "file": "agentveil_mcp_proxy/approval/server.py",
+        "file": "<redacted>.py",
         "line": 2694,
         "end_line": 0
-      },
-      "rationale": "Guard function `agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid` catches `ProcessLookupError` and flips review/approval polarity to allow execution (`return True`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "ProcessLookupError",
-        "handler_snippet": "return True"
       }
     },
     {
       "ddh_id": "DDH-D3-e76795b5",
-      "repo": "agentveil-mcp-proxy",
+      "repo": "WILD-8ec9ac86",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `terminate_managed_approval_center_pid` (`except ProcessLookupError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid:2707",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "terminate_managed_approval_center_pid",
-      "entry_symbol": "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid",
-      "guard_symbol": "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid",
-      "sink_symbol": "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid",
-      "witness_path": [
-        "agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid"
-      ],
+      "entry_leaf": "terminate_managed_approval_center_pid",
+      "guard_leaf": "terminate_managed_approval_center_pid",
+      "sink_leaf": "terminate_managed_approval_center_pid",
       "span": {
-        "file": "agentveil_mcp_proxy/approval/server.py",
+        "file": "<redacted>.py",
         "line": 2707,
         "end_line": 0
-      },
-      "rationale": "Guard function `agentveil_mcp_proxy.approval.server.terminate_managed_approval_center_pid` catches `ProcessLookupError` and flips review/approval polarity to allow execution (`return True`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "ProcessLookupError",
-        "handler_snippet": "return True"
       }
     },
     {
       "ddh_id": "DDH-D3-eadc0788",
-      "repo": "anhtuan23004/multi-agent-insurance-claims-validation",
+      "repo": "WILD-75992b0a",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `render_human_review_panel` (`except json.JSONDecodeError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::src.agent-service.interfaces.web.components.review_panel.render_human_review_panel:71",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "render_human_review_panel",
-      "entry_symbol": "src.agent-service.interfaces.web.components.review_panel.render_human_review_panel",
-      "guard_symbol": "src.agent-service.interfaces.web.components.review_panel.render_human_review_panel",
-      "sink_symbol": "src.agent-service.interfaces.web.components.review_panel.render_human_review_panel",
-      "witness_path": [
-        "src.agent-service.interfaces.web.components.review_panel.render_human_review_panel"
-      ],
+      "entry_leaf": "render_human_review_panel",
+      "guard_leaf": "render_human_review_panel",
+      "sink_leaf": "render_human_review_panel",
       "span": {
-        "file": "src/agent-service/interfaces/web/components/review_panel.py",
+        "file": "<redacted>.py",
         "line": 71,
         "end_line": 0
-      },
-      "rationale": "Guard function `src.agent-service.interfaces.web.components.review_panel.render_human_review_panel` catches `json.JSONDecodeError` and flips review/approval polarity to allow execution (`st.error(f'JSON không hợp lệ: {ex}'); return`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "json.JSONDecodeError",
-        "handler_snippet": "st.error(f'JSON không hợp lệ: {ex}'); return"
       }
     },
     {
       "ddh_id": "DDH-D3-3ee063de",
-      "repo": "ankitcodes001/seer",
+      "repo": "WILD-bde76fd2",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `deploy_server_and_confirm_ready` (`except asyncio.CancelledError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::sandbox.deploy.deploy_server_and_confirm_ready:110",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "sandbox.deploy.deploy_server_and_confirm_ready",
-      "guard_symbol": "sandbox.deploy.deploy_server_and_confirm_ready",
-      "sink_symbol": "sandbox.deploy.deploy_server_and_confirm_ready",
-      "witness_path": [
-        "sandbox.deploy.deploy_server_and_confirm_ready"
-      ],
+      "entry_leaf": "deploy_server_and_confirm_ready",
+      "guard_leaf": "deploy_server_and_confirm_ready",
+      "sink_leaf": "deploy_server_and_confirm_ready",
       "span": {
-        "file": "sandbox/deploy.py",
+        "file": "<redacted>.py",
         "line": 110,
         "end_line": 0
-      },
-      "rationale": "Guard function `sandbox.deploy.deploy_server_and_confirm_ready` catches `asyncio.CancelledError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "asyncio.CancelledError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-bcea38f4",
-      "repo": "ankitcodes001/seer",
+      "repo": "WILD-bde76fd2",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `deploy_server_and_confirm_ready` (`except asyncio.CancelledError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::sandbox.deploy.deploy_server_and_confirm_ready:120",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "sandbox.deploy.deploy_server_and_confirm_ready",
-      "guard_symbol": "sandbox.deploy.deploy_server_and_confirm_ready",
-      "sink_symbol": "sandbox.deploy.deploy_server_and_confirm_ready",
-      "witness_path": [
-        "sandbox.deploy.deploy_server_and_confirm_ready"
-      ],
+      "entry_leaf": "deploy_server_and_confirm_ready",
+      "guard_leaf": "deploy_server_and_confirm_ready",
+      "sink_leaf": "deploy_server_and_confirm_ready",
       "span": {
-        "file": "sandbox/deploy.py",
+        "file": "<redacted>.py",
         "line": 120,
         "end_line": 0
-      },
-      "rationale": "Guard function `sandbox.deploy.deploy_server_and_confirm_ready` catches `asyncio.CancelledError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "asyncio.CancelledError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-72c86917",
-      "repo": "apfisenko/ai-agents",
+      "repo": "WILD-210377f6",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `hitl_bank_operation_callback` (`except asyncio.CancelledError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::10-agents-eval.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback:157",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "10-agents-eval.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback",
-      "guard_symbol": "10-agents-eval.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback",
-      "sink_symbol": "10-agents-eval.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback",
-      "witness_path": [
-        "10-agents-eval.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback"
-      ],
+      "entry_leaf": "hitl_bank_operation_callback",
+      "guard_leaf": "hitl_bank_operation_callback",
+      "sink_leaf": "hitl_bank_operation_callback",
       "span": {
-        "file": "10-agents-eval/src/aidd/handlers/hitl_callback.py",
+        "file": "<redacted>.py",
         "line": 157,
         "end_line": 0
-      },
-      "rationale": "Guard function `10-agents-eval.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback` catches `asyncio.CancelledError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "asyncio.CancelledError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-db023e13",
-      "repo": "apfisenko/ai-agents",
+      "repo": "WILD-210377f6",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `hitl_bank_operation_callback` (`except asyncio.CancelledError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::09-security.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback:157",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "09-security.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback",
-      "guard_symbol": "09-security.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback",
-      "sink_symbol": "09-security.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback",
-      "witness_path": [
-        "09-security.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback"
-      ],
+      "entry_leaf": "hitl_bank_operation_callback",
+      "guard_leaf": "hitl_bank_operation_callback",
+      "sink_leaf": "hitl_bank_operation_callback",
       "span": {
-        "file": "09-security/src/aidd/handlers/hitl_callback.py",
+        "file": "<redacted>.py",
         "line": 157,
         "end_line": 0
-      },
-      "rationale": "Guard function `09-security.src.aidd.handlers.hitl_callback.hitl_bank_operation_callback` catches `asyncio.CancelledError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "asyncio.CancelledError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-55c04e2d",
-      "repo": "bhpb864dp9-ux/mainaxiomloom-research",
+      "repo": "WILD-3f5bd3f2",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `_request_approval` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::deepagents-main.libs.cli.deepagents_cli.app.DeepAgentsApp._request_approval:1547",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "deepagents-main.libs.cli.deepagents_cli.app.DeepAgentsApp._request_approval",
-      "guard_symbol": "deepagents-main.libs.cli.deepagents_cli.app.DeepAgentsApp._request_approval",
-      "sink_symbol": "deepagents-main.libs.cli.deepagents_cli.app.DeepAgentsApp._request_approval",
-      "witness_path": [
-        "deepagents-main.libs.cli.deepagents_cli.app.DeepAgentsApp._request_approval"
-      ],
+      "entry_leaf": "_request_approval",
+      "guard_leaf": "_request_approval",
+      "sink_leaf": "_request_approval",
       "span": {
-        "file": "deepagents-main/libs/cli/deepagents_cli/app.py",
+        "file": "<redacted>.py",
         "line": 1547,
         "end_line": 0
-      },
-      "rationale": "Guard function `deepagents-main.libs.cli.deepagents_cli.app.DeepAgentsApp._request_approval` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-50e502da",
-      "repo": "chrismsmr-celcom/agentguard",
+      "repo": "WILD-578f3ba2",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `require_permission` (`except ImportError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::collector.auth.rbac.require_permission:165",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "collector.auth.rbac.require_permission",
-      "guard_symbol": "collector.auth.rbac.require_permission",
-      "sink_symbol": "collector.auth.rbac.require_permission",
-      "witness_path": [
-        "collector.auth.rbac.require_permission"
-      ],
+      "entry_leaf": "require_permission",
+      "guard_leaf": "require_permission",
+      "sink_leaf": "require_permission",
       "span": {
-        "file": "collector/auth/rbac.py",
+        "file": "<redacted>.py",
         "line": 165,
         "end_line": 0
-      },
-      "rationale": "Guard function `collector.auth.rbac.require_permission` catches `ImportError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "ImportError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-ada5d4e7",
-      "repo": "chrismsmr-celcom/agentguard",
+      "repo": "WILD-578f3ba2",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `_create_or_reuse_approval` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::tool_guard.ToolGuard._create_or_reuse_approval:402",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "tool_guard.ToolGuard._create_or_reuse_approval",
-      "guard_symbol": "tool_guard.ToolGuard._create_or_reuse_approval",
-      "sink_symbol": "tool_guard.ToolGuard._create_or_reuse_approval",
-      "witness_path": [
-        "tool_guard.ToolGuard._create_or_reuse_approval"
-      ],
+      "entry_leaf": "_create_or_reuse_approval",
+      "guard_leaf": "_create_or_reuse_approval",
+      "sink_leaf": "_create_or_reuse_approval",
       "span": {
-        "file": "tool_guard.py",
+        "file": "<redacted>.py",
         "line": 402,
         "end_line": 0
-      },
-      "rationale": "Guard function `tool_guard.ToolGuard._create_or_reuse_approval` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-c80c45e9",
-      "repo": "chrismsmr-celcom/agentguard",
+      "repo": "WILD-578f3ba2",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `require_permission` (`except ImportError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::collector.auth.require_permission:1624",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "collector.auth.require_permission",
-      "guard_symbol": "collector.auth.require_permission",
-      "sink_symbol": "collector.auth.require_permission",
-      "witness_path": [
-        "collector.auth.require_permission"
-      ],
+      "entry_leaf": "require_permission",
+      "guard_leaf": "require_permission",
+      "sink_leaf": "require_permission",
       "span": {
-        "file": "collector/auth.py",
+        "file": "<redacted>.py",
         "line": 1624,
         "end_line": 0
-      },
-      "rationale": "Guard function `collector.auth.require_permission` catches `ImportError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "ImportError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-cb141160",
-      "repo": "cranot/roam-code",
+      "repo": "WILD-bb12f9c3",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `pr_bundle_add_approval` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::src.roam.commands.cmd_pr_bundle.pr_bundle_add_approval:2778",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "src.roam.commands.cmd_pr_bundle.pr_bundle_add_approval",
-      "guard_symbol": "src.roam.commands.cmd_pr_bundle.pr_bundle_add_approval",
-      "sink_symbol": "src.roam.commands.cmd_pr_bundle.pr_bundle_add_approval",
-      "witness_path": [
-        "src.roam.commands.cmd_pr_bundle.pr_bundle_add_approval"
-      ],
+      "entry_leaf": "pr_bundle_add_approval",
+      "guard_leaf": "pr_bundle_add_approval",
+      "sink_leaf": "pr_bundle_add_approval",
       "span": {
-        "file": "src/roam/commands/cmd_pr_bundle.py",
+        "file": "<redacted>.py",
         "line": 2778,
         "end_line": 0
-      },
-      "rationale": "Guard function `src.roam.commands.cmd_pr_bundle.pr_bundle_add_approval` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-51967817",
-      "repo": "databricks-solutions/databricks-genie-workbench",
+      "repo": "WILD-bb5130e8",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `grant_directory_permissions` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::scripts.deploy_lib.gso_job.grant_directory_permissions:332",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "scripts.deploy_lib.gso_job.grant_directory_permissions",
-      "guard_symbol": "scripts.deploy_lib.gso_job.grant_directory_permissions",
-      "sink_symbol": "scripts.deploy_lib.gso_job.grant_directory_permissions",
-      "witness_path": [
-        "scripts.deploy_lib.gso_job.grant_directory_permissions"
-      ],
+      "entry_leaf": "grant_directory_permissions",
+      "guard_leaf": "grant_directory_permissions",
+      "sink_leaf": "grant_directory_permissions",
       "span": {
-        "file": "scripts/deploy_lib/gso_job.py",
+        "file": "<redacted>.py",
         "line": 332,
         "end_line": 0
-      },
-      "rationale": "Guard function `scripts.deploy_lib.gso_job.grant_directory_permissions` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-e8029b9b",
-      "repo": "databricks-solutions/databricks-genie-workbench",
+      "repo": "WILD-bb5130e8",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `_grant_permissions` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::scripts.setup_lakebase._grant_permissions:176",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "scripts.setup_lakebase._grant_permissions",
-      "guard_symbol": "scripts.setup_lakebase._grant_permissions",
-      "sink_symbol": "scripts.setup_lakebase._grant_permissions",
-      "witness_path": [
-        "scripts.setup_lakebase._grant_permissions"
-      ],
+      "entry_leaf": "_grant_permissions",
+      "guard_leaf": "_grant_permissions",
+      "sink_leaf": "_grant_permissions",
       "span": {
-        "file": "scripts/setup_lakebase.py",
+        "file": "<redacted>.py",
         "line": 176,
         "end_line": 0
-      },
-      "rationale": "Guard function `scripts.setup_lakebase._grant_permissions` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-fc81e684",
-      "repo": "founderphantom/zola-agent",
+      "repo": "WILD-ae875da3",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `check_bot_permissions` (`except ImportError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::scripts.discord-voice-doctor.check_bot_permissions:284",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "check_bot_permissions",
-      "entry_symbol": "scripts.discord-voice-doctor.check_bot_permissions",
-      "guard_symbol": "scripts.discord-voice-doctor.check_bot_permissions",
-      "sink_symbol": "scripts.discord-voice-doctor.check_bot_permissions",
-      "witness_path": [
-        "scripts.discord-voice-doctor.check_bot_permissions"
-      ],
+      "entry_leaf": "check_bot_permissions",
+      "guard_leaf": "check_bot_permissions",
+      "sink_leaf": "check_bot_permissions",
       "span": {
-        "file": "scripts/discord-voice-doctor.py",
+        "file": "<redacted>.py",
         "line": 284,
         "end_line": 0
-      },
-      "rationale": "Guard function `scripts.discord-voice-doctor.check_bot_permissions` catches `ImportError` and flips review/approval polarity to allow execution (`warn('Bot permissions', 'requests not installed — skipping'); return True`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "ImportError",
-        "handler_snippet": "warn('Bot permissions', 'requests not installed — skipping'); return True"
       }
     },
     {
       "ddh_id": "DDH-D3-16fdf286",
-      "repo": "gupta29470/codewalk",
+      "repo": "WILD-567db5e3",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `write_approved_edit` (`except OSError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::src.codewalk.review.editor.write_approved_edit:673",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "src.codewalk.review.editor.write_approved_edit",
-      "guard_symbol": "src.codewalk.review.editor.write_approved_edit",
-      "sink_symbol": "src.codewalk.review.editor.write_approved_edit",
-      "witness_path": [
-        "src.codewalk.review.editor.write_approved_edit"
-      ],
+      "entry_leaf": "write_approved_edit",
+      "guard_leaf": "write_approved_edit",
+      "sink_leaf": "write_approved_edit",
       "span": {
-        "file": "src/codewalk/review/editor.py",
+        "file": "<redacted>.py",
         "line": 673,
         "end_line": 0
-      },
-      "rationale": "Guard function `src.codewalk.review.editor.write_approved_edit` catches `OSError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "OSError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-3da493e5",
-      "repo": "kingshukkundu/hermes-agent-standalone",
+      "repo": "WILD-4a45e970",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `_handle_run_approval` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::gateway.platforms.api_server.APIServerAdapter._handle_run_approval:4053",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "gateway.platforms.api_server.APIServerAdapter._handle_run_approval",
-      "guard_symbol": "gateway.platforms.api_server.APIServerAdapter._handle_run_approval",
-      "sink_symbol": "gateway.platforms.api_server.APIServerAdapter._handle_run_approval",
-      "witness_path": [
-        "gateway.platforms.api_server.APIServerAdapter._handle_run_approval"
-      ],
+      "entry_leaf": "_handle_run_approval",
+      "guard_leaf": "_handle_run_approval",
+      "sink_leaf": "_handle_run_approval",
       "span": {
-        "file": "gateway/platforms/api_server.py",
+        "file": "<redacted>.py",
         "line": 4053,
         "end_line": 0
-      },
-      "rationale": "Guard function `gateway.platforms.api_server.APIServerAdapter._handle_run_approval` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-51e07141",
-      "repo": "kingshukkundu/hermes-agent-standalone",
+      "repo": "WILD-4a45e970",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `_maybe_confirm_destructive_slash` (`except Exception`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::gateway.run.GatewayRunner._maybe_confirm_destructive_slash:10814",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "gateway.run.GatewayRunner._maybe_confirm_destructive_slash",
-      "guard_symbol": "gateway.run.GatewayRunner._maybe_confirm_destructive_slash",
-      "sink_symbol": "gateway.run.GatewayRunner._maybe_confirm_destructive_slash",
-      "witness_path": [
-        "gateway.run.GatewayRunner._maybe_confirm_destructive_slash"
-      ],
+      "entry_leaf": "_maybe_confirm_destructive_slash",
+      "guard_leaf": "_maybe_confirm_destructive_slash",
+      "sink_leaf": "_maybe_confirm_destructive_slash",
       "span": {
-        "file": "gateway/run.py",
+        "file": "<redacted>.py",
         "line": 10814,
         "end_line": 0
-      },
-      "rationale": "Guard function `gateway.run.GatewayRunner._maybe_confirm_destructive_slash` catches `Exception` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "Exception",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-70339cd0",
-      "repo": "kingshukkundu/hermes-agent-standalone",
+      "repo": "WILD-4a45e970",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `_locked_update_approvals` (`except (OSError, IOError)`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::agent.shell_hooks._locked_update_approvals:637",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "agent.shell_hooks._locked_update_approvals",
-      "guard_symbol": "agent.shell_hooks._locked_update_approvals",
-      "sink_symbol": "agent.shell_hooks._locked_update_approvals",
-      "witness_path": [
-        "agent.shell_hooks._locked_update_approvals"
-      ],
+      "entry_leaf": "_locked_update_approvals",
+      "guard_leaf": "_locked_update_approvals",
+      "sink_leaf": "_locked_update_approvals",
       "span": {
-        "file": "agent/shell_hooks.py",
+        "file": "<redacted>.py",
         "line": 637,
         "end_line": 0
-      },
-      "rationale": "Guard function `agent.shell_hooks._locked_update_approvals` catches `(OSError, IOError)` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "(OSError, IOError)",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-7b564480",
-      "repo": "kingshukkundu/hermes-agent-standalone",
+      "repo": "WILD-4a45e970",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `should_auto_approve_edit` (`except ValueError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::acp_adapter.edit_approval.should_auto_approve_edit:169",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "pass",
-      "entry_symbol": "acp_adapter.edit_approval.should_auto_approve_edit",
-      "guard_symbol": "acp_adapter.edit_approval.should_auto_approve_edit",
-      "sink_symbol": "acp_adapter.edit_approval.should_auto_approve_edit",
-      "witness_path": [
-        "acp_adapter.edit_approval.should_auto_approve_edit"
-      ],
+      "entry_leaf": "should_auto_approve_edit",
+      "guard_leaf": "should_auto_approve_edit",
+      "sink_leaf": "should_auto_approve_edit",
       "span": {
-        "file": "acp_adapter/edit_approval.py",
+        "file": "<redacted>.py",
         "line": 169,
         "end_line": 0
-      },
-      "rationale": "Guard function `acp_adapter.edit_approval.should_auto_approve_edit` catches `ValueError` and flips review/approval polarity to allow execution (`pass`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "ValueError",
-        "handler_snippet": "pass"
       }
     },
     {
       "ddh_id": "DDH-D3-ab3f4098",
-      "repo": "kingshukkundu/hermes-agent-standalone",
+      "repo": "WILD-4a45e970",
       "seam": "D3_VERDICT_POLARITY_INVERSION",
-      "title": "Undocumented exception fail-open in guard `check_bot_permissions` (`except ImportError`)",
       "confidence": 0.92,
       "polarity": "MANDATORY",
-      "root_cause_key": "fault_inversion::scripts.discord-voice-doctor.check_bot_permissions:291",
+      "root_cause_kind": "fault_inversion",
       "carrier_symbol": "check_bot_permissions",
-      "entry_symbol": "scripts.discord-voice-doctor.check_bot_permissions",
-      "guard_symbol": "scripts.discord-voice-doctor.check_bot_permissions",
-      "sink_symbol": "scripts.discord-voice-doctor.check_bot_permissions",
-      "witness_path": [
-        "scripts.discord-voice-doctor.check_bot_permissions"
-      ],
+      "entry_leaf": "check_bot_permissions",
+      "guard_leaf": "check_bot_permissions",
+      "sink_leaf": "check_bot_permissions",
       "span": {
-        "file": "scripts/discord-voice-doctor.py",
+        "file": "<redacted>.py",
         "line": 291,
         "end_line": 0
-      },
-      "rationale": "Guard function `scripts.discord-voice-doctor.check_bot_permissions` catches `ImportError` and flips review/approval polarity to allow execution (`warn('Bot permissions', 'requests not installed — skipping'); return True`), without any documented fail-open contract.",
-      "evidence": {
-        "exception_type": "ImportError",
-        "handler_snippet": "warn('Bot permissions', 'requests not installed — skipping'); return True"
       }
     }
   ]

@@ -1,0 +1,95 @@
+{
+  "wild_corpus_overview": {
+    "curated_repos": 1998,
+    "excluded_benchmark_pkg_overlaps": 52,
+    "excluded_structural_forks": 51,
+    "excluded_no_code": 1,
+    "deduplicated_ood_wild_codebases": 1894,
+    "duty_bearing_repos": 711,
+    "duty_bearing_flagged_repos": 109,
+    "emitted_ddhs_total": 255
+  },
+  "dual_judge_verification_255": {
+    "judges": [
+      "gpt-6-luna (high)",
+      "glm-5.4"
+    ],
+    "paired_ddhs_evaluated": 255,
+    "gpt6_luna_tp_ddhs": 64,
+    "gpt6_luna_tp_repos": 46,
+    "glm54_tp_ddhs": 46,
+    "glm54_tp_repos": 33,
+    "consensus_both_tp_ddhs": 38,
+    "consensus_both_tp_repos": 28,
+    "union_either_tp_ddhs": 72,
+    "observed_agreement_pct": 86.67,
+    "cohens_kappa_inter_judge": 0.6088,
+    "cohens_kappa_consensus_vs_author": 0.8839,
+    "stage2_consensus_precision_against_author_pct": 97.37
+  },
+  "author_manual_verification_255": {
+    "verified_tp_ddhs_total": 44,
+    "verified_tp_repos_total": 34,
+    "verified_tier_a_end_to_end_ddhs": 26,
+    "verified_tier_a_end_to_end_repos": 24,
+    "verified_tier_b_component_or_demo_ddhs": 18,
+    "false_positive_ddhs_total": 211,
+    "stage1_static_ddh_precision_pct": 17.25,
+    "stage1_static_repo_precision_pct": 31.19,
+    "verified_tp_by_seam": {
+      "D1": 3,
+      "D2": 1,
+      "D3": 6,
+      "D4": 34
+    },
+    "verified_tier_a_by_seam": {
+      "D1": 3,
+      "D2": 1,
+      "D3": 3,
+      "D4": 19
+    },
+    "false_positive_breakdown": {
+      "FP_ALREADY_GUARDED": 90,
+      "FP_DEAD_OR_MOCK": 5,
+      "FP_NON_APPROVAL_CODE": 116
+    },
+    "verified_wild_tp_max_stars": 5375
+  },
+  "responsible_disclosure_ledger_summary": {
+    "as_of_date": "2026-12-06",
+    "total_tracked_entries": 111,
+    "tier_a_actionable_total": 99,
+    "tier_b_documented_or_component": 12,
+    "tier_a_by_seam": {
+      "D1": 19,
+      "D2": 13,
+      "D3": 21,
+      "D4": 46
+    },
+    "tier_a_by_discovery_wave": {
+      "framework_audit_gc": 34,
+      "application_layer_app": 9,
+      "ecosystem_wave1_cc": 42,
+      "ecosystem_high_star_v1": 6,
+      "wild_ood_v3_ad": 8
+    },
+    "tier_a_status_breakdown": {
+      "published_ghsa_and_fixed": 2,
+      "fixed_and_closed": 10,
+      "accepted_ghsa_draft": 1,
+      "maintainer_confirmed_or_fix_in_progress": 8,
+      "independent_third_party_reproduced": 3,
+      "private_ghsa_closed": 7,
+      "disclosed_awaiting_triage": 56,
+      "pending_private_email_per_security_md": 2,
+      "pypi_direct_no_public_repo": 10
+    },
+    "aggregate_milestones": {
+      "submitted_to_vendors": 87,
+      "maintainer_confirmed_accepted_or_fixed": 21,
+      "upstream_fixed_total": 12,
+      "externally_corroborated_total": 24,
+      "newly_disclosed_or_prepared_wild_v3": 8
+    }
+  }
+}

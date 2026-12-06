@@ -1,0 +1,271 @@
+{
+  "benchmark_snapshots": 170,
+  "stage_breakdown_170": {
+    "S1_polyglot_indexing": {
+      "p50": 167.63,
+      "mean": 418.08,
+      "p90": 1035.59,
+      "p95": 2133.38,
+      "max": 3491.08,
+      "total": 71073.6,
+      "share_of_static_pct": 93.44,
+      "share_with_slicing_pct": 93.07
+    },
+    "S2_adg_and_dominators": {
+      "p50": 4.94,
+      "mean": 15.9,
+      "p90": 35.95,
+      "p95": 68.26,
+      "max": 191.63,
+      "total": 2702.47,
+      "share_of_static_pct": 3.55,
+      "share_with_slicing_pct": 3.54
+    },
+    "S3_ivfg_and_demand_pruning": {
+      "p50": 2.09,
+      "mean": 4.2,
+      "p90": 13.11,
+      "p95": 16.41,
+      "max": 31.44,
+      "total": 714.06,
+      "share_of_static_pct": 0.94,
+      "share_with_slicing_pct": 0.94
+    },
+    "S4_bipad_worklist_solver": {
+      "p50": 2.59,
+      "mean": 9.24,
+      "p90": 19.65,
+      "p95": 48.14,
+      "max": 174.02,
+      "total": 1570.78,
+      "share_of_static_pct": 2.07,
+      "share_with_slicing_pct": 2.06
+    },
+    "S5_witness_slicing": {
+      "p50": 0.84,
+      "mean": 1.77,
+      "p90": 4.71,
+      "p95": 8.34,
+      "max": 14.21,
+      "total": 301.19,
+      "share_with_slicing_pct": 0.39
+    },
+    "total_static_e2e_ms": {
+      "p50": 180.18,
+      "mean": 447.42,
+      "p90": 1093.6,
+      "p95": 2323.04,
+      "max": 3678.49,
+      "total": 76060.95
+    },
+    "total_with_slicing_ms": {
+      "p50": 182.04,
+      "mean": 449.19,
+      "p90": 1102.63,
+      "p95": 2323.04,
+      "max": 3678.49,
+      "total": 76362.1
+    }
+  },
+  "memory_and_scaling": {
+    "process_peak_rss_mb": 463.53,
+    "per_snapshot_peak_heap_mb": {
+      "p50": 3.04,
+      "mean": 5.61,
+      "p90": 13.95,
+      "p95": 23.78,
+      "max": 37.17,
+      "total": 953.94
+    },
+    "pearson_r_loc_vs_static_ms": 0.8643,
+    "pearson_r_ivfg_nodes_vs_static_ms": 0.9685,
+    "by_size_tier": {
+      "Small_le20": {
+        "count": 68,
+        "mean_files": 10.2,
+        "mean_loc": 5172.4,
+        "static_ms": {
+          "p50": 58.82,
+          "mean": 103.47,
+          "p90": 213.91,
+          "p95": 360.54,
+          "max": 661.24,
+          "total": 7035.78
+        },
+        "peak_heap_mb": {
+          "p50": 0.8,
+          "mean": 3.51,
+          "p90": 7.63,
+          "p95": 13.95,
+          "max": 37.17,
+          "total": 238.58
+        }
+      },
+      "Medium_21_80": {
+        "count": 63,
+        "mean_files": 44.3,
+        "mean_loc": 15865.7,
+        "static_ms": {
+          "p50": 225.44,
+          "mean": 293.42,
+          "p90": 562.63,
+          "p95": 657.19,
+          "max": 957.34,
+          "total": 18485.43
+        },
+        "peak_heap_mb": {
+          "p50": 2.76,
+          "mean": 4.0,
+          "p90": 8.76,
+          "p95": 10.8,
+          "max": 11.99,
+          "total": 251.8
+        }
+      },
+      "Large_gt80": {
+        "count": 39,
+        "mean_files": 195.9,
+        "mean_loc": 63274.7,
+        "static_ms": {
+          "p50": 790.08,
+          "mean": 1295.89,
+          "p90": 3268.06,
+          "p95": 3630.85,
+          "max": 3678.49,
+          "total": 50539.74
+        },
+        "peak_heap_mb": {
+          "p50": 8.21,
+          "mean": 11.89,
+          "p90": 29.35,
+          "p95": 32.32,
+          "max": 36.4,
+          "total": 463.56
+        }
+      }
+    }
+  },
+  "framework_onboarding_lofo": {
+    "total_framework_families": 8,
+    "total_advi_snapshots_covered": 76,
+    "total_declarative_spec_loc": 50,
+    "median_declarative_loc_per_family": 6.0,
+    "total_core_solver_loc_changed": 0,
+    "aggregate_lofo_zero_shot": {
+      "hits": 61,
+      "total": 76,
+      "recall": 0.8026
+    },
+    "aggregate_onboarded": {
+      "hits": 72,
+      "total": 76,
+      "recall": 0.9474
+    },
+    "by_family": [
+      {
+        "family_id": "F1_LangChain_LangGraph",
+        "display_name": "LangChain / LangGraph (Py & TS)",
+        "repos_count": 3,
+        "advi_cases": 4,
+        "specific_surface_tokens": 3,
+        "declarative_spec_loc": 6,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 2,
+        "lofo_zero_shot_recall": 0.5,
+        "onboarded_hits": 4,
+        "onboarded_recall": 1.0
+      },
+      {
+        "family_id": "F2_Google_ADK",
+        "display_name": "Google ADK",
+        "repos_count": 1,
+        "advi_cases": 2,
+        "specific_surface_tokens": 3,
+        "declarative_spec_loc": 5,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 2,
+        "lofo_zero_shot_recall": 1.0,
+        "onboarded_hits": 2,
+        "onboarded_recall": 1.0
+      },
+      {
+        "family_id": "F3_OpenAI_Vercel_Agents",
+        "display_name": "OpenAI Agents & Vercel AI SDK",
+        "repos_count": 2,
+        "advi_cases": 4,
+        "specific_surface_tokens": 2,
+        "declarative_spec_loc": 5,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 4,
+        "lofo_zero_shot_recall": 1.0,
+        "onboarded_hits": 4,
+        "onboarded_recall": 1.0
+      },
+      {
+        "family_id": "F4_PydanticAI",
+        "display_name": "PydanticAI",
+        "repos_count": 1,
+        "advi_cases": 1,
+        "specific_surface_tokens": 2,
+        "declarative_spec_loc": 5,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 1,
+        "lofo_zero_shot_recall": 1.0,
+        "onboarded_hits": 1,
+        "onboarded_recall": 1.0
+      },
+      {
+        "family_id": "F5_Workflow_Agent_SDKs",
+        "display_name": "Agno / PraisonAI / AgentScope",
+        "repos_count": 3,
+        "advi_cases": 12,
+        "specific_surface_tokens": 4,
+        "declarative_spec_loc": 6,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 12,
+        "lofo_zero_shot_recall": 1.0,
+        "onboarded_hits": 12,
+        "onboarded_recall": 1.0
+      },
+      {
+        "family_id": "F6_Coding_Harnesses",
+        "display_name": "Roo-Code / Continue / Cline / gptme / OpenHands",
+        "repos_count": 6,
+        "advi_cases": 15,
+        "specific_surface_tokens": 5,
+        "declarative_spec_loc": 8,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 11,
+        "lofo_zero_shot_recall": 0.7333,
+        "onboarded_hits": 13,
+        "onboarded_recall": 0.8667
+      },
+      {
+        "family_id": "F7_MCP_Servers_Gateways",
+        "display_name": "FastMCP & MCP Servers / Gateways",
+        "repos_count": 6,
+        "advi_cases": 10,
+        "specific_surface_tokens": 3,
+        "declarative_spec_loc": 7,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 7,
+        "lofo_zero_shot_recall": 0.7,
+        "onboarded_hits": 10,
+        "onboarded_recall": 1.0
+      },
+      {
+        "family_id": "F8_Enterprise_Agent_Platforms",
+        "display_name": "AG2 / n8n / LobeHub / AutoGPT / Bisheng / Dify / DB-GPT / LibreChat / bolt.diy / OpenWebUI / CopilotKit / NeMo",
+        "repos_count": 12,
+        "advi_cases": 28,
+        "specific_surface_tokens": 5,
+        "declarative_spec_loc": 8,
+        "core_solver_loc_changed": 0,
+        "lofo_zero_shot_hits": 22,
+        "lofo_zero_shot_recall": 0.7857,
+        "onboarded_hits": 26,
+        "onboarded_recall": 0.9286
+      }
+    ]
+  }
+}

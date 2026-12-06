@@ -435,6 +435,70 @@ class TestBaselinesCuratorAndStats(unittest.TestCase):
         self.assertTrue(mc_inf["odds_ratio_unbounded"])
         self.assertIsInstance(json.dumps(mc_inf, allow_nan=False), str)
 
+    def test_efficiency_and_zero_shot_onboarding(self) -> None:
+        from agentduty.eval.efficiency_onboarding import _generic_zero_shot_index
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "custom_fw.py"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "class CustomTool:\n"
+                    "    interrupt_before = True\n"
+                    "    requires_approval = True\n"
+                    "    def guard_hitl(self, x):\n"
+                    "        return x\n"
+                    "    def check_approval(self, x):\n"
+                    "        return x\n"
+                )
+            z_idx = _generic_zero_shot_index(tmp, repo_name="zero_shot_test")
+            kept_carriers = {c.name for c in z_idx.carriers}
+            self.assertIn("requires_approval", kept_carriers)
+            self.assertNotIn("interrupt_before", kept_carriers)
+            z_adg = build_adg(z_idx)
+            self.assertGreaterEqual(len(z_adg.nodes), 2)
+
+        rq4_json = os.path.join(os.path.dirname(os.path.dirname(__file__)), "results", "rq4_efficiency_and_onboarding.json")
+        if os.path.isfile(rq4_json):
+            with open(rq4_json, encoding="utf-8") as rfh:
+                raw = rfh.read()
+            self.assertNotIn("NaN", raw)
+            self.assertNotIn("Infinity", raw)
+            parsed = json.loads(raw)
+            self.assertEqual(parsed["benchmark_snapshots"], 170)
+            self.assertEqual(parsed["framework_onboarding_lofo"]["total_advi_snapshots_covered"], 76)
+
+    def test_public_summary_anonymization(self) -> None:
+        from agentduty.eval.ecosystem_runner import anonymize_summary_payload
+
+        sample = {
+            "funnel": {"unique_wild_codebases": 1894},
+            "false_negative_screening_audit": {
+                "flagged_for_manual_check": [
+                    {"repo": "acme-org/secret-agent", "secondary_hits": ["acme_pkg/mid.py:interrupt_on"]}
+                ]
+            },
+            "top_ranked_hypotheses_sample": [
+                {
+                    "ddh_id": "DDH-D1-1234",
+                    "repo": "acme-org/secret-agent",
+                    "seam": "D1_UNBOUND_DECLARATION",
+                    "confidence": 0.91,
+                    "polarity": "MANDATORY",
+                    "root_cause_key": "unbound_carrier::acme_pkg.agent.run",
+                    "carrier_symbol": "acme_pkg.agent.requires_approval",
+                    "entry_symbol": "acme_pkg.agent.run",
+                    "guard_symbol": "",
+                    "sink_symbol": "acme_pkg.tools.exec_cmd",
+                    "span": {"file": "acme_pkg/agent.py", "line": 42, "end_line": 50},
+                }
+            ],
+        }
+        anon = anonymize_summary_payload(sample)
+        serialized = json.dumps(anon)
+        self.assertNotIn("acme-org", serialized)
+        self.assertNotIn("secret-agent", serialized)
+        self.assertNotIn("acme_pkg", serialized)
+        self.assertTrue(anon["top_ranked_hypotheses_sample"][0]["repo"].startswith("WILD-"))
+
 
 if __name__ == "__main__":
     unittest.main()

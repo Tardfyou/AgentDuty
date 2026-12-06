@@ -404,6 +404,73 @@ def _has_benchmark_target_sha256(repo_path: str, bench_shas: set[str]) -> bool:
     return False
 
 
+def _leaf_symbol(sym: str | None) -> str:
+    if not sym:
+        return ""
+    parts = [p for p in str(sym).replace("/", ".").split(".") if p]
+    return parts[-1] if parts else ""
+
+
+def anonymize_wild_hypothesis(h: dict[str, Any]) -> dict[str, Any]:
+    """Redact wild repository names and package-specific file/module paths for responsible disclosure."""
+    raw_repo = str(h.get("repo") or "").strip().lower()
+    anon_repo = "WILD-" + hashlib.sha256(raw_repo.encode("utf-8")).hexdigest()[:8]
+    span = h.get("span") if isinstance(h.get("span"), dict) else {}
+    raw_file = str(span.get("file") or "")
+    _, ext = os.path.splitext(raw_file)
+    rc_raw = str(h.get("root_cause_key") or "")
+    rc_kind = rc_raw.split("::", 1)[0] if "::" in rc_raw else _leaf_symbol(rc_raw)
+    return {
+        "ddh_id": h.get("ddh_id", ""),
+        "repo": anon_repo,
+        "seam": h.get("seam", ""),
+        "confidence": h.get("confidence", 0.0),
+        "polarity": h.get("polarity", ""),
+        "root_cause_kind": rc_kind,
+        "carrier_symbol": _leaf_symbol(h.get("carrier_symbol")),
+        "entry_leaf": _leaf_symbol(h.get("entry_symbol")),
+        "guard_leaf": _leaf_symbol(h.get("guard_symbol")),
+        "sink_leaf": _leaf_symbol(h.get("sink_symbol")),
+        "span": {
+            "file": f"<redacted>{ext or '.py'}",
+            "line": int(span.get("line", 0) or 0),
+            "end_line": int(span.get("end_line", 0) or 0),
+        },
+    }
+
+
+def anonymize_fn_candidate(c: dict[str, Any]) -> dict[str, Any]:
+    """Redact repository name and directory path from false-negative screening audit hits."""
+    raw_repo = str(c.get("repo") or "").strip().lower()
+    anon_repo = "WILD-" + hashlib.sha256(raw_repo.encode("utf-8")).hexdigest()[:8]
+    anon_hits: list[str] = []
+    for hit in c.get("secondary_hits", []):
+        s = str(hit)
+        if ":" in s:
+            fpath, kw = s.rsplit(":", 1)
+            _, ext = os.path.splitext(fpath)
+            anon_hits.append(f"<redacted>{ext or '.py'}:{kw}")
+        else:
+            anon_hits.append("<redacted>")
+    return {"repo": anon_repo, "secondary_hits": anon_hits}
+
+
+def anonymize_summary_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Produce a public-safe summary payload with zero unpatched wild repository identifiers."""
+    out = dict(payload)
+    fn_audit = dict(payload.get("false_negative_screening_audit") or {})
+    if "flagged_for_manual_check" in fn_audit:
+        fn_audit["flagged_for_manual_check"] = [
+            anonymize_fn_candidate(c) for c in fn_audit.get("flagged_for_manual_check", [])
+        ]
+    out["false_negative_screening_audit"] = fn_audit
+    if "top_ranked_hypotheses_sample" in out:
+        out["top_ranked_hypotheses_sample"] = [
+            anonymize_wild_hypothesis(h) for h in out.get("top_ranked_hypotheses_sample", [])
+        ]
+    return out
+
+
 def scan_curated_manifest(
     curated_manifest_json: str,
     benchmark_manifest_json: str | None = None,
@@ -584,9 +651,10 @@ def scan_curated_manifest(
     }
 
     if anonymized_summary_json:
+        anon_payload = anonymize_summary_payload(summary_payload)
         os.makedirs(os.path.dirname(os.path.abspath(anonymized_summary_json)), exist_ok=True)
         with open(anonymized_summary_json, "w", encoding="utf-8") as fh:
-            json.dump(summary_payload, fh, ensure_ascii=False, indent=2)
+            json.dump(anon_payload, fh, ensure_ascii=False, indent=2)
             fh.write("\n")
 
     if full_output_json:

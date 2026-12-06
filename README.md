@@ -40,6 +40,9 @@ PYTHONPATH=src python3 -m agentduty.cli bench --out results/agentduty_bench_v3_s
 
 # Run multi-paradigm blind LLM & two-stage Neuro-Symbolic evaluation (150 control-plane snapshots)
 PYTHONPATH=src python3 -m agentduty.cli llm-bench --arms all --out results/agentduty_bench_v3_llm_comparison.json
+
+# Reproduce RQ4 stage-level latency, memory scaling & LOFO framework-onboarding benchmark
+PYTHONPATH=src python3 -m agentduty.cli efficiency-bench --out results/rq4_efficiency_and_onboarding.json
 ```
 
 ### Adding Cross-Family LLM Baselines Without Re-Running Completed Arms
