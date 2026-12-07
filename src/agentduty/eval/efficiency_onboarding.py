@@ -30,151 +30,25 @@ from typing import Any
 from unittest.mock import patch
 
 from ..adg import ABLATION_PRESETS, analyze_discrepancies, build_adg, index_codebase
-from ..adg import ast_indexer, ts_indexer
+from ..adg import ast_indexer
 from ..adg.dataflow import compute_agentic_grounding
 from ..adg.evidence_slicer import extract_evidence_slice
+from ..adg.family_descriptors import FAMILY_DESCRIPTORS
 from ..adg.ivfg_bipad import build_ivfg
 from .real_benchmark import DEFAULT_BENCHMARK_MANIFEST, _same_subsystem
 
 
 FRAMEWORK_FAMILIES: list[dict[str, Any]] = [
     {
-        "family_id": "F1_LangChain_LangGraph",
-        "display_name": "LangChain / LangGraph (Py & TS)",
-        "repos": {
-            "langchain-ai/langchain",
-            "langchain-ai/deepagents",
-            "langchain-ai/langgraphjs",
-        },
-        "specific_tokens": [
-            "interrupt_before",
-            "interrupt_on",
-            "humanintheloop",
-        ],
-        "declarative_loc": 6,
-        "core_solver_loc": 0,
-    },
-    {
-        "family_id": "F2_Google_ADK",
-        "display_name": "Google ADK",
-        "repos": {"google/adk-python"},
-        "specific_tokens": [
-            "tool_confirmation",
-            "require_confirmation",
-            "apply_confirmation_gate",
-        ],
-        "declarative_loc": 5,
-        "core_solver_loc": 0,
-    },
-    {
-        "family_id": "F3_OpenAI_Vercel_Agents",
-        "display_name": "OpenAI Agents & Vercel AI SDK",
-        "repos": {
-            "openai/openai-agents-python",
-            "vercel/ai",
-        },
-        "specific_tokens": [
-            "needs_approval",
-            "needsapproval",
-        ],
-        "declarative_loc": 5,
-        "core_solver_loc": 0,
-    },
-    {
-        "family_id": "F4_PydanticAI",
-        "display_name": "PydanticAI",
-        "repos": {"pydantic/pydantic-ai"},
-        "specific_tokens": [
-            "requires_approval",
-            "approvalrequired",
-        ],
-        "declarative_loc": 5,
-        "core_solver_loc": 0,
-    },
-    {
-        "family_id": "F5_Workflow_Agent_SDKs",
-        "display_name": "Agno / PraisonAI / AgentScope",
-        "repos": {
-            "agno-agi/agno",
-            "MervinPraison/PraisonAI",
-            "agentscope-ai/agentscope",
-        },
-        "specific_tokens": [
-            "requires_confirmation",
-            "confirmation_callback",
-            "requires_output_review",
-            "human_review",
-        ],
-        "declarative_loc": 6,
-        "core_solver_loc": 0,
-    },
-    {
-        "family_id": "F6_Coding_Harnesses",
-        "display_name": "Roo-Code / Continue / Cline / gptme / OpenHands",
-        "repos": {
-            "RooCodeInc/Roo-Code",
-            "continuedev/continue",
-            "cline/cline",
-            "gptme/gptme",
-            "OpenHands/software-agent-sdk",
-            "OpenHands/OpenHands",
-        },
-        "specific_tokens": [
-            "askforapproval",
-            "alwaysallow",
-            "permissionmode",
-            "permission_mode",
-            "pre_tool_hook",
-        ],
-        "declarative_loc": 8,
-        "core_solver_loc": 0,
-    },
-    {
-        "family_id": "F7_MCP_Servers_Gateways",
-        "display_name": "FastMCP & MCP Servers / Gateways",
-        "repos": {
-            "PrefectHQ/fastmcp",
-            "modelcontextprotocol/inspector",
-            "alexander-zuev/supabase-mcp-server",
-            "Pimzino/spec-workflow-mcp",
-            "lastmile-ai/mcp-agent",
-            "aws/agent-toolkit-for-aws",
-        },
-        "specific_tokens": [
-            "awaiting_confirmations",
-            "auto_approve",
-            "autoapprove",
-        ],
-        "declarative_loc": 7,
-        "core_solver_loc": 0,
-    },
-    {
-        "family_id": "F8_Enterprise_Agent_Platforms",
-        "display_name": "AG2 / n8n / LobeHub / AutoGPT / Bisheng / Dify / DB-GPT / LibreChat / bolt.diy / OpenWebUI / CopilotKit / NeMo",
-        "repos": {
-            "ag2ai/ag2",
-            "n8n-io/n8n",
-            "lobehub/lobehub",
-            "Significant-Gravitas/AutoGPT",
-            "dataelement/bisheng",
-            "eosphoros-ai/DB-GPT",
-            "stackblitz-labs/bolt.diy",
-            "langgenius/dify",
-            "LibreChat-AI/LibreChat",
-            "open-webui/open-webui",
-            "CopilotKit/CopilotKit",
-            "NVIDIA-NeMo/Guardrails",
-        },
-        "specific_tokens": [
-            "allowcodeactions",
-            "enable_trust",
-            "always_approve",
-            "approval_func",
-            "human_input",
-        ],
-        "declarative_loc": 8,
-        "core_solver_loc": 0,
-    },
+        "family_id": fam.family_id,
+        "display_name": fam.display_name,
+        "repos": set(fam.repos),
+        "specific_tokens": list(fam.specific_tokens),
+        "hook_descriptors": list(fam.hook_descriptors),
+        "declarative_loc": fam.declarative_loc,
+        "core_solver_loc": fam.core_solver_loc,
+    }
+    for fam in FAMILY_DESCRIPTORS
 ]
 
 
@@ -217,39 +91,12 @@ def _count_repo_loc(root: str) -> int:
     return loc
 
 
-PURE_GENERIC_CARRIER_RE = re.compile(r"\b(\w*(?:confirm|approv|permission)\w*)\b", re.I)
-PURE_GENERIC_GUARD_RE = re.compile(
-    r"(^|_)(check|verify|validate|enforce|apply|resolve|parse|is|should|require|invoke)s?_"
-    r"\w*(approv|confirm|permission)\w*|^(approv\w*|confirm\w*)$",
-    re.I,
-)
-CUSTOM_DESCRIPTOR_SNIPPETS = ("jump_to", "boltAction", "reloadedMessages", "humanIntervention")
-
-
-def _generic_zero_shot_index(root: str, repo_name: str = "repo"):
-    """Index `root` using ONLY the 3 generic lexical stems (`confirm|approv|permission`)
-    with all framework-specific surface descriptors (`50 LoC`) disabled.
+def _holdout_family_index(root: str, family_id: str, repo_name: str = "repo"):
+    """Index `root` under fold `family_id` of 8-fold Leave-One-Family-Out (`LOFO`) cross-validation:
+    disables ONLY `family_id`'s dedicated surface tokens and custom hook/manifest/store descriptors
+    while keeping the generic `D1`-`D4` core and all other 7 framework families active.
     """
-    with (
-        patch.object(ast_indexer, "CARRIER_IDENT_RE", PURE_GENERIC_CARRIER_RE),
-        patch.object(ast_indexer, "GUARD_FUNC_NAME_RE", PURE_GENERIC_GUARD_RE),
-        patch.object(ts_indexer, "CARRIER_IDENT_RE", PURE_GENERIC_CARRIER_RE),
-        patch.object(ts_indexer, "TS_CARRIER_RE", PURE_GENERIC_CARRIER_RE),
-    ):
-        idx = index_codebase(root, repo_name=repo_name)
-    idx.carriers = [
-        c
-        for c in idx.carriers
-        if "human_intervention" not in c.name.lower() and "bolt" not in c.name.lower()
-    ]
-    for f in idx.functions.values():
-        f.weak_checks = [
-            wc
-            for wc in f.weak_checks
-            if wc.kind != "early_pre_guard_return"
-            and not any(tok in (wc.snippet + " " + wc.detail) for tok in CUSTOM_DESCRIPTOR_SNIPPETS)
-        ]
-    return idx
+    return index_codebase(root, repo_name=repo_name, exclude_families={family_id})
 
 
 def _measure_single_peak_heap_mb(args: tuple[str, str]) -> tuple[str, float, int]:
@@ -364,6 +211,7 @@ def run_efficiency_and_onboarding_benchmark(
     total_advi_covered = 0
 
     for fam in FRAMEWORK_FAMILIES:
+        fid = fam["family_id"]
         f_cases = [c for c in advi_cases if (c.get("repo_canonical") or c["repo"]) in fam["repos"]]
 
         zero_hits = 0
@@ -375,8 +223,8 @@ def run_efficiency_and_onboarding_benchmark(
             summ_full = analyze_discrepancies(build_adg(index_codebase(sdir, repo_name=c["repo"])))
             if any(_same_subsystem(h.span.file, tf) for h in summ_full.hypotheses):
                 full_hits += 1
-            # Pure 3-stem generic zero-shot unseen-framework (`LOFO`) run
-            summ_zero = analyze_discrepancies(build_adg(_generic_zero_shot_index(sdir, repo_name=c["repo"])))
+            # True 8-fold Leave-One-Family-Out (`LOFO`) run holding out ONLY `fid`
+            summ_zero = analyze_discrepancies(build_adg(_holdout_family_index(sdir, fid, repo_name=c["repo"])))
             if any(_same_subsystem(h.span.file, tf) for h in summ_zero.hypotheses):
                 zero_hits += 1
 
@@ -385,11 +233,12 @@ def run_efficiency_and_onboarding_benchmark(
         total_advi_covered += len(f_cases)
         onboarding_rows.append(
             {
-                "family_id": fam["family_id"],
+                "family_id": fid,
                 "display_name": fam["display_name"],
                 "repos_count": len(fam["repos"]),
                 "advi_cases": len(f_cases),
                 "specific_surface_tokens": len(fam["specific_tokens"]),
+                "hook_descriptors": len(fam["hook_descriptors"]),
                 "declarative_spec_loc": fam["declarative_loc"],
                 "core_solver_loc_changed": fam["core_solver_loc"],
                 "lofo_zero_shot_hits": zero_hits,

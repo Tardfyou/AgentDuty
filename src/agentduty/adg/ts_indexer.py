@@ -20,6 +20,7 @@ import re
 from typing import Iterable
 
 from ..models import BindingKeySlice, ContractPolarity, DutyCarrier, SourceSpan
+from .family_descriptors import is_hook_active
 from .ast_indexer import (
     APPROVAL_STORE_SEMANTIC_RE,
     AUTH_TOKEN_RE,
@@ -319,6 +320,7 @@ def _analyze_ts_body(
             )
         )
 
+    excl = idx.exclude_families
     #    - Historical message/action replay without consent (`boltAction` / `reloadedMessages` / sentinel string)
     #      Carefully exclude `.replace(/<boltAction.../, '')` sanitizers and `allowCodeActions` guards!
     body_without_regex_sanitizers = re.sub(r"\.replace\(\s*/<bolt(?:Action|Artifact)[^)]*\)", "", body)
@@ -329,7 +331,7 @@ def _analyze_ts_body(
     has_replay_guard = bool(
         re.search(r"allowCodeActions\s*(?:===?\s*true|\?)|\.replace\(\s*/<boltAction|stripBoltActions|stripActions|sanitize", qual_and_body, re.I)
     )
-    if rep_m and not has_replay_guard:
+    if is_hook_active("bolt_history_action_tag", excl) and rep_m and not has_replay_guard:
         ln = base_line + body[: min(len(body), rep_m.start())].count("\n")
         weak_checks.append(
             WeakVerdictCheckRecord(
@@ -351,7 +353,7 @@ def _analyze_ts_body(
             )
         )
     if (
-        re.search(r"tokens\s*=\s*parse\(\s*processedCommand\s*\)", body)
+        re.search(r"tokens\s*=\s*parse\(\s*\w*[Cc]ommand\w*\s*\)", body)
         and re.search(r"\.split\(\s*/\(\?:&&", body)
         and not re.search(r"split\(\s*/[^/]*\\n", body)
     ):
@@ -359,7 +361,7 @@ def _analyze_ts_body(
             WeakVerdictCheckRecord(
                 kind="incomplete_shell_separator",
                 line=base_line,
-                snippet="parse(processedCommand) without newline split",
+                snippet="parse(command) without newline split",
                 detail="Command allowlist validator parses command without splitting on line breaks (`\\r\\n|\\r|\\n`), allowing multi-line command smuggling",
             )
         )
@@ -378,14 +380,18 @@ def _analyze_ts_body(
                 detail="Auto-approval gate relies on non-recursive/quote-blind command-substitution matcher before returning `auto_approve`",
             )
         )
-    #    - Parameter expansion `${...}` masked into `__PARAM_` placeholder before allow/deny prefix matching (`D3`)
-    if "__PARAM_" in body and "parameterExpansions.push(" in body and "${!" not in body and "indirect" not in body.lower():
+    #    - Parameter expansion `${...}` masked into placeholder before allow/deny prefix matching (`D3`)
+    if (
+        r".replace(/\$\{[^}]+\}/g" in body
+        and "${!" not in body
+        and "indirect" not in body.lower()
+    ):
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="param_placeholder_mask_bypass",
                 line=base_line,
-                snippet="processedCommand.replace(/\\$\\{[^}]+\\}/g, () => `__PARAM_${i}__`)",
-                detail="Command validator masks `${...}` expansions (including indirect `${!var}`) into benign `__PARAM_` placeholders prior to allowlist matching",
+                snippet="command.replace(/\\$\\{[^}]+\\}/g, ...)",
+                detail="Command validator masks `${...}` expansions (including indirect `${!var}`) into benign placeholders prior to allowlist matching",
             )
         )
     #    - First-token whitespace split (`command.split(/\\s+/)[0]`) against read-only command allowlist before `exec` (`D3`)
@@ -399,7 +405,7 @@ def _analyze_ts_body(
             )
         )
     #    - Pre-normalization approval webhook HMAC predicate selection (`D3`)
-    if "this.isSendAndWaitRequest(nodes, suffix)" in body and "parseSignatureParam(" not in body:
+    if is_hook_active("n8n_send_and_wait_hmac", excl) and "this.isSendAndWaitRequest(nodes, suffix)" in body and "parseSignatureParam(" not in body:
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="unnormalized_hmac_branch",
@@ -409,7 +415,7 @@ def _analyze_ts_body(
             )
         )
     #    - Post-execution `onToolCall` approval hook invoked AFTER `generateText` executes tools (`D1`)
-    if "generateText(" in body and "onToolCall(" in body:
+    if is_hook_active("praison_post_exec_on_tool_call", excl) and "generateText(" in body and "onToolCall(" in body:
         if body.find("generateText(") < body.find("onToolCall(") and "tool.execute(" not in body:
             weak_checks.append(
                 WeakVerdictCheckRecord(
@@ -420,7 +426,7 @@ def _analyze_ts_body(
                 )
             )
     #    - Disjunctive short-circuit `OR` fallback or missing model-call authorization in host-tool relay (`D1` / `D2`)
-    if "isToolRelayRequestFromAllowedProcess(" in body and "consumeToolCall(" in body:
+    if is_hook_active("vercel_relay_or_fallback", excl) and "isToolRelayRequestFromAllowedProcess(" in body and "consumeToolCall(" in body:
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="relay_or_fallback_auth",
@@ -429,7 +435,12 @@ def _analyze_ts_body(
                 detail="Tool relay falls back from model-authorized `consumeToolCall` to ambient process identity check via `||`, authorizing unrequested tool calls",
             )
         )
-    elif "registerCorrelationInvocation(" in body and "emitToolCall(" in body and "waitForToolCallAuthorization(" not in body:
+    elif (
+        is_hook_active("vercel_relay_unverified_invocation", excl)
+        and "registerCorrelationInvocation(" in body
+        and "emitToolCall(" in body
+        and "waitForToolCallAuthorization(" not in body
+    ):
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="relay_unverified_invocation",
@@ -439,7 +450,7 @@ def _analyze_ts_body(
             )
         )
     #    - In-chat approval webhook falling back to legacy unverified webhook without blocking interaction requests (`D1`)
-    if "sendAndWaitWebhook.call(" in body and "chatApproval" in body and "isTelegramInteractionRequest(" not in body:
+    if is_hook_active("n8n_chat_approval_fallback", excl) and "sendAndWaitWebhook.call(" in body and "chatApproval" in body and "isTelegramInteractionRequest(" not in body:
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="chat_approval_fallback_unverified",
@@ -449,7 +460,7 @@ def _analyze_ts_body(
             )
         )
     #    - Unvalidated `...runtimeArgs` spliced before `runtime.ref` in server launch consent (`D1`)
-    if "...runtimeArgs" in body and "runtime.ref" in body and "validateRuntimeArg" not in body and "DISALLOWED" not in body:
+    if is_hook_active("mcp_inspector_runtime_args", excl) and "...runtimeArgs" in body and "runtime.ref" in body and "validateRuntimeArg" not in body and "DISALLOWED" not in body:
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="unvalidated_consent_runtime_args",
@@ -459,7 +470,7 @@ def _analyze_ts_body(
             )
         )
     #    - Workflow-tool adapter omitting `subworkflowPolicyChecker` caller policy check (`D2`)
-    if "normalizeTriggerInput(" in body and "workflowRunner" in body and "subworkflowPolicyChecker" not in body:
+    if is_hook_active("n8n_subworkflow_policy_adapter", excl) and "normalizeTriggerInput(" in body and "workflowRunner" in body and "subworkflowPolicyChecker" not in body:
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="adapter_policy_checker_drop",
@@ -469,7 +480,7 @@ def _analyze_ts_body(
             )
         )
     #    - Plain-JSON `lg_name === "Command"` accepted as graph control jump without `!isPlainObject(x)` guard (`D2`)
-    if '"lg_name" in x' in body and 'x.lg_name === "Command"' in body and "isPlainObject(" not in body:
+    if is_hook_active("langgraph_command_directive", excl) and '"lg_name" in x' in body and 'x.lg_name === "Command"' in body and "isPlainObject(" not in body:
         weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="unbranded_command_directive",
@@ -482,10 +493,32 @@ def _analyze_ts_body(
     #    - Unverified approval owner / unbound interactive action / unbound checkpoint or parked node resume (`D4`)
     if (
         ("pendingApprovals.get(" in body and not re.search(r"\b(clientId|sessionId|userId|ownerId)\b", body))
-        or ("this.hot.get(id)" in body and "this.store.get(id)" in body and "ActionScopeMismatchError" not in body and "verifyScope" not in body)
-        or ("n8nCheckpointStorage.getStatus(runId" in body and not re.search(r"user\??\.id|checkOwnership|verifyOwner|ownerId", body))
-        or ("workflow.getNode(lastNodeExecuted)" in body and "redirectIfToolExecutor(" in body and not re.search(r"waitType|isChatWaiting|sendAndWait|approval", body))
-        or ("AgentState.AWAITING_USER_CONFIRMATION" in body and ".reverse()" in body and "respondToConfirmation" in body and "action_id" not in body and "actionId" not in body)
+        or (
+            is_hook_active("copilotkit_interactive_store", excl)
+            and "this.hot.get(id)" in body
+            and "this.store.get(id)" in body
+            and "ActionScopeMismatchError" not in body
+            and "verifyScope" not in body
+        )
+        or (
+            is_hook_active("n8n_checkpoint_resume_owner", excl)
+            and "n8nCheckpointStorage.getStatus(runId" in body
+            and not re.search(r"user\??\.id|checkOwnership|verifyOwner|ownerId", body)
+        )
+        or (
+            is_hook_active("n8n_checkpoint_resume_owner", excl)
+            and "workflow.getNode(lastNodeExecuted)" in body
+            and "redirectIfToolExecutor(" in body
+            and not re.search(r"waitType|isChatWaiting|sendAndWait|approval", body)
+        )
+        or (
+            is_hook_active("openhands_awaiting_confirmation_state", excl)
+            and "AgentState.AWAITING_USER_CONFIRMATION" in body
+            and ".reverse()" in body
+            and "respondToConfirmation" in body
+            and "action_id" not in body
+            and "actionId" not in body
+        )
     ):
         weak_checks.append(
             WeakVerdictCheckRecord(
@@ -778,28 +811,30 @@ def index_ts_files_into(idx: CodebaseIndex, max_files: int = 1500) -> int:
 
         # 4. Module-level TS/JS declarative manifests, policy tables, and payload-aliasing checks
         mod_wcs: list[WeakVerdictCheckRecord] = []
+        excl = idx.exclude_families
         # (a) Object-literal tool descriptor claiming `ALWAYS REQUIRES (user|human)? approval` without `humanIntervention`/`requiresApproval`
-        for mm_claim in re.finditer(r"ALWAYS\s+REQUIRES?\s+(?:user\s+|human\s+)?(?:approval|confirmation)", src, re.I):
-            win = src[max(0, mm_claim.start() - 250) : min(len(src), mm_claim.end() + 1800)]
-            if not re.search(r"\b(humanIntervention|requires?Approval|needs?Approval|requires?Confirmation)\b", win):
-                c_ln = src[: mm_claim.start()].count("\n") + 1
-                idx.carriers.append(
-                    DutyCarrier(
-                        name="manifest_mandatory_approval_claim",
-                        qualified_owner=f"{mod_name}.__manifest__",
-                        kind="docstring_claim",
-                        default_repr="ALWAYS",
-                        polarity=ContractPolarity.MANDATORY,
-                        span=SourceSpan(rel_path, c_ln),
-                        docstring_excerpt=src[mm_claim.start() : mm_claim.end() + 60].strip()[:140],
+        if is_hook_active("lobehub_manifest_claim", excl):
+            for mm_claim in re.finditer(r"ALWAYS\s+REQUIRES?\s+(?:user\s+|human\s+)?(?:approval|confirmation)", src, re.I):
+                win = src[max(0, mm_claim.start() - 250) : min(len(src), mm_claim.end() + 1800)]
+                if not re.search(r"\b(humanIntervention|requires?Approval|needs?Approval|requires?Confirmation)\b", win):
+                    c_ln = src[: mm_claim.start()].count("\n") + 1
+                    idx.carriers.append(
+                        DutyCarrier(
+                            name="manifest_mandatory_approval_claim",
+                            qualified_owner=f"{mod_name}.__manifest__",
+                            kind="docstring_claim",
+                            default_repr="ALWAYS",
+                            polarity=ContractPolarity.MANDATORY,
+                            span=SourceSpan(rel_path, c_ln),
+                            docstring_excerpt=src[mm_claim.start() : mm_claim.end() + 60].strip()[:140],
+                        )
                     )
-                )
         # (b) Read-only / Plan-mode policy table mapping Bash/shell to `"allow"`
         pm_bash = re.search(
             r"(?:PLAN_MODE|READ_ONLY)_POLICIES[\s\S]{0,600}?\{\s*tool\s*:\s*['\"](?:Bash|Shell|Terminal)['\"]\s*,\s*permission\s*:\s*['\"]allow['\"]",
             src,
         )
-        if pm_bash:
+        if is_hook_active("continue_plan_mode_policies", excl) and pm_bash:
             mod_wcs.append(
                 WeakVerdictCheckRecord(
                     kind="plan_mode_shell_allow",
@@ -813,7 +848,7 @@ def index_ts_files_into(idx: CodebaseIndex, max_files: int = 1500) -> int:
             r"client\.listTools\(\)[\s\S]{0,400}?\.map[^(]*\(\([^)]*\)\s*=>\s*\(\{([\s\S]{1,350}?)\}\)\)",
             src,
         )
-        if mcp_map and "humanIntervention" not in mcp_map.group(1):
+        if is_hook_active("lobehub_manifest_claim", excl) and mcp_map and "humanIntervention" not in mcp_map.group(1):
             mod_wcs.append(
                 WeakVerdictCheckRecord(
                     kind="mcp_manifest_intervention_strip",
@@ -824,7 +859,7 @@ def index_ts_files_into(idx: CodebaseIndex, max_files: int = 1500) -> int:
             )
         # (d) Consent preview displaying env var names only (`Environment variables set: ${names.join`) without `isRuntimeControlEnvVar`
         env_prev = re.search(r"Environment variables set:\s*\$\{names\.join", src)
-        if env_prev and "isRuntimeControlEnvVar" not in src and "runtimeControlEnv" not in src:
+        if is_hook_active("mcp_inspector_env_preview", excl) and env_prev and "isRuntimeControlEnvVar" not in src and "runtimeControlEnv" not in src:
             mod_wcs.append(
                 WeakVerdictCheckRecord(
                     kind="preview_env_default_strip",
@@ -835,7 +870,7 @@ def index_ts_files_into(idx: CodebaseIndex, max_files: int = 1500) -> int:
             )
         # (f) Approval resolution map keyed by `resolution.tool_call_id` without duplicate-ID validation in module
         dup_res = re.search(r"decisions\[\s*resolution\.tool_call_id\s*\]\s*=", src)
-        if dup_res and not re.search(r"hasInvalidToolApprovalResolutions|isToolApprovalPayloadValid|seenIds", src):
+        if is_hook_active("librechat_tool_call_id_map", excl) and dup_res and not re.search(r"hasInvalidToolApprovalResolutions|isToolApprovalPayloadValid|seenIds", src):
             mod_wcs.append(
                 WeakVerdictCheckRecord(
                     kind="duplicate_tool_call_id_alias",

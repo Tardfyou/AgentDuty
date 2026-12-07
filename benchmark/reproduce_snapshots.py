@@ -160,7 +160,6 @@ def main():
     if not args.verify_only:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
-    repo_dirs = {}
     n_ok, bad = 0, []
     t0 = time.time()
     for i, c in enumerate(cases, 1):
@@ -169,9 +168,7 @@ def main():
         repo_dir = None
         if not args.verify_only:
             url = c["upstream_url"]
-            if url not in repo_dirs:
-                repo_dirs[url] = ensure_commit(url, c["commit"], cache_dir)
-            repo_dir = repo_dirs[url]
+            repo_dir = ensure_commit(url, c["commit"], cache_dir)
             if not (args.skip_existing and dest.exists() and not verify(c, dest, repo_dir)):
                 materialize(repo_dir, c["commit"], c["subpaths"], dest)
                 meta = {

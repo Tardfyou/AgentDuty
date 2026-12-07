@@ -2569,7 +2569,7 @@
    "provenance_status": "merged fix",
    "cwe": null,
    "local_evidence": null,
-   "summary": "Patched twin of ADB-D4-08: HITL confirmation endpoints now require an authenticated user."
+   "summary": "Patched twin of ADB-D4-05: HITL confirmation endpoints now require an authenticated user."
   },
   {
    "case_id": "ADB-TN-05",
@@ -2600,7 +2600,7 @@
    "provenance_status": "fix commit on main 2026-11-16 ('Prevent code changes in discussion mode'); issue #2202 closed by maintainer; PR #2310 was closed unmerged",
    "cwe": null,
    "local_evidence": null,
-   "summary": "Patched twin of ADB-D4-09: parseMessages takes an allowCodeActions gate and strips <boltArtifact>/<boltAction> blocks from imported/replayed messages, so chat history no longer re-triggers shell/file actions."
+   "summary": "Patched twin of ADB-D4-06: parseMessages takes an allowCodeActions gate and strips <boltArtifact>/<boltAction> blocks from imported/replayed messages, so chat history no longer re-triggers shell/file actions."
   },
   {
    "case_id": "ADB-TN-06",
@@ -2659,7 +2659,7 @@
    "provenance_status": "published; patched 2.15.0",
    "cwe": null,
    "local_evidence": null,
-   "summary": "Patched twin of ADB-D1-07: the import classifies every declared env var with isRuntimeControlEnvVar (runtimeControlEnv.ts:83) and the panel flags runtime-control variables, so adding the server requires an explicit runtimeControlAcknowledged confirmation."
+   "summary": "Patched twin of ADB-D1-06: the import classifies every declared env var with isRuntimeControlEnvVar (runtimeControlEnv.ts:83) and the panel flags runtime-control variables, so adding the server requires an explicit runtimeControlAcknowledged confirmation."
   },
   {
    "case_id": "ADB-TN-08",
@@ -2689,7 +2689,7 @@
    "provenance_status": "published; patched v0.8.8 (commit b1f6f6df2f85)",
    "cwe": null,
    "local_evidence": null,
-   "summary": "Patched twin of ADB-D4-16: resume validates the approval payload with hasInvalidToolApprovalResolutions (resume.ts:348) and returns 400 when a payload carries more than one approval for the same tool_call_id, so two calls sharing an id can no longer collapse into a single approval."
+   "summary": "Patched twin of ADB-D4-13: resume validates the approval payload with hasInvalidToolApprovalResolutions (resume.ts:348) and returns 400 when a payload carries more than one approval for the same tool_call_id, so two calls sharing an id can no longer collapse into a single approval."
   },
   {
    "case_id": "ADB-TN-09",
@@ -2747,7 +2747,7 @@
    "provenance_status": "published; patched 1.3.4",
    "cwe": null,
    "local_evidence": null,
-   "summary": "Patched twin of ADB-D4-17: resolve_permission_option_id's _selected branch maps a one-time affirmative to allow_once / reject_once / reject_always via _first_of_kind (permissions.py:98) and never widens a one-time 'yes' to allow_always; allow_always is only sent for an explicit always-word."
+   "summary": "Patched twin of ADB-D4-14: resolve_permission_option_id's _selected branch maps a one-time affirmative to allow_once / reject_once / reject_always via _first_of_kind (permissions.py:98) and never widens a one-time 'yes' to allow_always; allow_always is only sent for an explicit always-word."
   },
   {
    "case_id": "ADB-TN-11",

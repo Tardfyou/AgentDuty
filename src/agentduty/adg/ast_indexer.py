@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Iterable
 
 from ..models import BindingKeySlice, ContractPolarity, DutyCarrier, SourceSpan
+from .family_descriptors import build_active_surface_regexes, is_hook_active
 
 SKIP_DIRS = {
     "__pycache__",
@@ -262,15 +263,23 @@ class CodebaseIndex:
     store_writes: dict[str, list[tuple[str, SourceSpan]]] = field(default_factory=dict)
     store_reads: dict[str, list[tuple[str, SourceSpan]]] = field(default_factory=dict)
     store_consumes: dict[str, list[tuple[str, SourceSpan]]] = field(default_factory=dict)
+    exclude_families: frozenset[str] = field(default_factory=frozenset)
 
 
 class _FuncBodyVisitor(ast.NodeVisitor):
     """AST visitor extracting fine-grained control, call, exception, and key-slice facts."""
 
-    def __init__(self, rel_file: str, qualname: str, param_names: set[str]) -> None:
+    def __init__(
+        self,
+        rel_file: str,
+        qualname: str,
+        param_names: set[str],
+        exclude_families: frozenset[str] = frozenset(),
+    ) -> None:
         self.rel_file = rel_file
         self.qualname = qualname
         self.param_names = param_names
+        self.exclude_families = exclude_families
         self.attrs_read: set[str] = set()
         self.attrs_written: dict[str, list[str]] = {}
         self.verdict_attrs_checked: set[str] = set()
@@ -424,7 +433,11 @@ class _FuncBodyVisitor(ast.NodeVisitor):
                 )
 
         # Detect post-rail tool-call event check with `elif` fallback to raw pre-guard `BotToolCalls`
-        if "StartToolCall" in test_str and node.orelse:
+        if (
+            is_hook_active("nemo_aborted_rail_fallback", self.exclude_families)
+            and "StartToolCall" in test_str
+            and node.orelse
+        ):
             orelse_s = "\n".join(_unparse_safe(s) for s in node.orelse)
             if "BotToolCalls" in orelse_s:
                 self.weak_checks.append(
@@ -890,12 +903,13 @@ def _index_function(
     if cls_rec and cls_rec.name.startswith("_") and not is_route:
         is_public = False
 
-    visitor = _FuncBodyVisitor(rel_file, qual, {p for p, _ in params})
+    visitor = _FuncBodyVisitor(rel_file, qual, {p for p, _ in params}, idx.exclude_families)
     for stmt in node.body:
         visitor.visit(stmt)
 
     # Structural AST checks over function body statements
     full_body_s = _unparse_safe(ast.Module(body=node.body, type_ignores=[]))
+    excl = idx.exclude_families
     # 1. Permission generalization emitting executable-level wildcard `({executable}:**)` / `(*)` or missing sibling alias
     if re.search(r"generalize|always|allowlist|permission", node.name, re.I):
         if ":**)" in full_body_s or re.search(r"\{command_name\}\(\*\)", full_body_s):
@@ -917,7 +931,12 @@ def _index_function(
                 )
             )
     # 3. Permission option resolver widening one-time `"ask"` affirmative to `"allow_always"`
-    if "_ALLOW_KINDS" in full_body_s and 'policy == "ask"' in full_body_s and "_ONCE" not in full_body_s:
+    if (
+        is_hook_active("ag2_allow_kinds_escalation", excl)
+        and "_ALLOW_KINDS" in full_body_s
+        and 'policy == "ask"' in full_body_s
+        and "_ONCE" not in full_body_s
+    ):
         visitor.weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="allow_once_widened_to_always",
@@ -935,11 +954,39 @@ def _index_function(
         re.search(r"return\s+await\s+self\.server\.get_tool_by_hash\(", full_body_s)
     )
     if (
-        ("execute_with_confirmation(" in full_body_s and "execute_bg_command(" in full_body_s)
-        or (node.name == "get_tool" and "apply_session_transforms(" in full_body_s and "is_enabled(" in full_body_s and "_component_auth_allows" not in full_body_s)
-        or ("get_tool_by_hash(" in full_body_s and not is_delegating_hash_proxy and "is_enabled(" not in full_body_s and "_is_component_enabled" not in full_body_s)
-        or (re.search(r"state\.get\(\s*['\"]jump_to['\"]\s*\)", full_body_s) and "_resolve_jump(" in full_body_s and "pending_tool_calls" not in full_body_s.split("_resolve_jump")[0])
-        or ("_check_fs_permission(" in full_body_s and "validate_path(" in full_body_s and "interrupt" in full_body_s and "_resolve_real_path" not in full_body_s and "backend" not in {p for p, _ in params})
+        (
+            is_hook_active("gptme_bg_command_hook", excl)
+            and "execute_with_confirmation(" in full_body_s
+            and "execute_bg_command(" in full_body_s
+        )
+        or (
+            is_hook_active("fastmcp_session_transform_gate", excl)
+            and node.name == "get_tool"
+            and "apply_session_transforms(" in full_body_s
+            and "is_enabled(" in full_body_s
+            and "_component_auth_allows" not in full_body_s
+        )
+        or (
+            is_hook_active("fastmcp_session_transform_gate", excl)
+            and "get_tool_by_hash(" in full_body_s
+            and not is_delegating_hash_proxy
+            and "is_enabled(" not in full_body_s
+            and "_is_component_enabled" not in full_body_s
+        )
+        or (
+            is_hook_active("langchain_jump_to", excl)
+            and re.search(r"state\.get\(\s*['\"]jump_to['\"]\s*\)", full_body_s)
+            and "_resolve_jump(" in full_body_s
+            and "pending_tool_calls" not in full_body_s.split("_resolve_jump")[0]
+        )
+        or (
+            is_hook_active("deepagents_fs_interrupt", excl)
+            and "_check_fs_permission(" in full_body_s
+            and "validate_path(" in full_body_s
+            and "interrupt" in full_body_s
+            and "_resolve_real_path" not in full_body_s
+            and "backend" not in {p for p, _ in params}
+        )
     ):
         visitor.weak_checks.append(
             WeakVerdictCheckRecord(
@@ -963,7 +1010,13 @@ def _index_function(
                 )
             )
     #    (b) Tool policy validator inspects manifest `get_required_tools()` against `DEFAULT_DENIED_TOOLS` without collecting workflow/step tools
-    if "DEFAULT_DENIED_TOOLS" in full_body_s and "get_required_tools(" in full_body_s and "_collect_workflow_declared_tools" not in full_body_s and "workflow" not in full_body_s:
+    if (
+        is_hook_active("praison_recipe_manifest", excl)
+        and "DEFAULT_DENIED_TOOLS" in full_body_s
+        and "get_required_tools(" in full_body_s
+        and "_collect_workflow_declared_tools" not in full_body_s
+        and "workflow" not in full_body_s
+    ):
         visitor.weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="partial_manifest_policy_check",
@@ -973,7 +1026,12 @@ def _index_function(
             )
         )
     #    (c) Code-execution HTTP POST route checks global enable flag only, omitting per-user `has_permission`
-    if is_route and route_method == "POST" and re.search(r"/code/execute\b", route_path or ""):
+    if (
+        is_hook_active("openwebui_code_exec_route", excl)
+        and is_route
+        and route_method == "POST"
+        and re.search(r"/code/execute\b", route_path or "")
+    ):
         if "execute_code" in full_body_s and "has_permission" not in full_body_s and "admin" not in " ".join(decos).lower():
             visitor.weak_checks.append(
                 WeakVerdictCheckRecord(
@@ -997,7 +1055,7 @@ def _index_function(
                 )
             )
     #    (b) Auto-approval command-segment parser swallowing `(ValueError, IndexError)` via `continue`
-    if re.search(r"command_types\.append\(", full_body_s) and re.search(r"except\s*\(\s*ValueError\s*,\s*IndexError\s*\)\s*:\s*continue", full_body_s):
+    if re.search(r"\b(?:tokens\s*\[\s*0\s*\]|shlex\.split)\b", full_body_s) and re.search(r"except\s*\(\s*ValueError\s*,\s*IndexError\s*\)\s*:\s*continue", full_body_s):
         visitor.weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="parse_error_segment_skip",
@@ -1016,7 +1074,7 @@ def _index_function(
                 detail="Shell command validator inspects only `parts[0]` and literal metacharacter substrings without screening argument-level execution flags (`find -exec`)",
             )
         )
-    if "['sh', '-c', command]" in full_body_s and "self._allowed is None" in full_body_s:
+    if "['sh', '-c', command]" in full_body_s and re.search(r"self\._?(?:allowed\w*|allowlist)\s+is\s+None", full_body_s):
         visitor.weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="sh_c_when_allowlist_unset",
@@ -1027,7 +1085,12 @@ def _index_function(
         )
 
     # 8. General IVFG Client-Supplied Session Binding without Ownership Verification (D4):
-    if re.search(r"self\.chat_id\s*=\s*message\.get\(\s*['\"]chat_id['\"]", full_body_s) and "session_subject" not in full_body_s and "require_business_action" not in full_body_s:
+    if (
+        is_hook_active("bisheng_ws_chat_bind", excl)
+        and re.search(r"self\.chat_id\s*=\s*message\.get\(\s*['\"]chat_id['\"]", full_body_s)
+        and "session_subject" not in full_body_s
+        and "require_business_action" not in full_body_s
+    ):
         visitor.weak_checks.append(
             WeakVerdictCheckRecord(
                 kind="unverified_approval_owner",
@@ -1096,10 +1159,45 @@ def index_codebase(
     repo_name: str | None = None,
     max_files: int = 2500,
     enable_ts: bool = True,
+    exclude_families: Iterable[str] | None = None,
 ) -> CodebaseIndex:
     """Parse up to `max_files` Python and TypeScript/JS modules under `root` into a unified `CodebaseIndex`."""
+    global CARRIER_IDENT_RE, GUARD_FUNC_NAME_RE
+    excl = frozenset(exclude_families or ())
+    orig_py_re, orig_guard_re = CARRIER_IDENT_RE, GUARD_FUNC_NAME_RE
+    orig_ts_re = None
+    if excl:
+        CARRIER_IDENT_RE, GUARD_FUNC_NAME_RE, active_ts_re = build_active_surface_regexes(excl)
+        if enable_ts:
+            from . import ts_indexer as _tsi
+
+            orig_ts_re = (_tsi.TS_CARRIER_RE, _tsi.CARRIER_IDENT_RE)
+            _tsi.TS_CARRIER_RE = active_ts_re
+            _tsi.CARRIER_IDENT_RE = CARRIER_IDENT_RE
+    try:
+        return _index_codebase_impl(root, repo_name, max_files, enable_ts, excl)
+    finally:
+        if excl:
+            CARRIER_IDENT_RE, GUARD_FUNC_NAME_RE = orig_py_re, orig_guard_re
+            if orig_ts_re is not None:
+                from . import ts_indexer as _tsi
+
+                _tsi.TS_CARRIER_RE, _tsi.CARRIER_IDENT_RE = orig_ts_re
+
+
+def _index_codebase_impl(
+    root: str,
+    repo_name: str | None,
+    max_files: int,
+    enable_ts: bool,
+    excl: frozenset[str],
+) -> CodebaseIndex:
     abs_root = os.path.abspath(root)
-    idx = CodebaseIndex(root=abs_root, repo_name=repo_name or os.path.basename(abs_root))
+    idx = CodebaseIndex(
+        root=abs_root,
+        repo_name=repo_name or os.path.basename(abs_root),
+        exclude_families=excl,
+    )
 
     for full_path, rel_path in _iter_python_files(abs_root):
         if idx.files_scanned >= max_files:

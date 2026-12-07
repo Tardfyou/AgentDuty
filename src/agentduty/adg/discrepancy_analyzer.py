@@ -312,7 +312,13 @@ def analyze_discrepancies(
                 )
 
     # D1f: Capability restriction carrier (`allow_terminal=False`) declared on config class, unchecked in handler (`create_terminal`)
-    declared_cap_carriers = {c.name: c for c in idx.carriers if c.name == "allow_terminal"}
+    from .family_descriptors import is_hook_active
+
+    declared_cap_carriers = (
+        {c.name: c for c in idx.carriers if c.name == "allow_terminal"}
+        if is_hook_active("ag2_terminal_capability_gate", idx.exclude_families)
+        else {}
+    )
     if "allow_terminal" in declared_cap_carriers:
         for qual, f in idx.functions.items():
             if f.name == "create_terminal" and "allow_terminal" not in f.attrs_read and "allow_terminal" not in f.verdict_attrs_checked:

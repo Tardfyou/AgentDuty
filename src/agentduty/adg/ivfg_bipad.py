@@ -502,9 +502,9 @@ def bipad_solve(
                 or (is_sink_v and AutomatonState.Q0_DECLARED in next_qs)
             ):
                 next_qs.add(AutomatonState.Q_ERR)
-            elif is_sink_v and AutomatonState.Q3_REDEEMED in st_u.q_states:
+            if is_sink_v and AutomatonState.Q3_REDEEMED in st_u.q_states:
                 next_qs.add(AutomatonState.Q4_COMMITTED)
-            elif AutomatonState.Q2_VERIFIED_POS in next_qs:
+            if AutomatonState.Q2_VERIFIED_POS in next_qs:
                 next_qs.add(AutomatonState.Q3_REDEEMED)
 
             transferred = ProductDutyState(
